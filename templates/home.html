@@ -342,22 +342,25 @@
 
             <div class="capabilities-grid">
                 {% for s in skills %}
+                {% with title_lower=s.title|lower %}
                 <div
-                    class="capability-card {% if 'AI' in s.title or 'GenAI' in s.title %}theme-ai{% elif 'Programming' in s.title %}theme-prog{% elif 'Full Stack' in s.title %}theme-fs{% elif 'QA' in s.title or 'Automation' in s.title %}theme-qa{% elif 'Database' in s.title %}theme-db{% elif 'Tool' in s.title %}theme-tools{% endif %}">
+                    class="capability-card {% if 'ai' in title_lower or 'genai' in title_lower %}theme-ai{% elif 'data' in title_lower or 'science' in title_lower or 'librar' in title_lower or 'analytics' in title_lower %}theme-ds{% elif 'programming' in title_lower or 'code' in title_lower or 'coding' in title_lower %}theme-prog{% elif 'full stack' in title_lower or 'fullstack' in title_lower or 'web' in title_lower or 'frontend' in title_lower or 'backend' in title_lower %}theme-fs{% elif 'qa' in title_lower or 'automation' in title_lower or 'testing' in title_lower or 'test' in title_lower %}theme-qa{% elif 'database' in title_lower or 'sql' in title_lower or 'db' in title_lower %}theme-db{% elif 'tool' in title_lower or 'devops' in title_lower or 'cloud' in title_lower or 'git' in title_lower %}theme-tools{% else %}theme-ds{% endif %}">
                     <div class="capability-header">
                         <div class="capability-logo skill-category-icon">
-                            {% if "AI" in s.title or "GenAI" in s.title %}
+                            {% if "ai" in title_lower or "genai" in title_lower %}
                             <img src="{% static 'images/skills/scikitlearn-original.svg' %}"
                                 alt="AI and Machine Learning">
-                            {% elif "Programming" in s.title %}
+                            {% elif "data" in title_lower or "science" in title_lower or "librar" in title_lower or "analytics" in title_lower %}
+                            <img src="{% static 'images/skills/devicon-original.svg' %}" alt="Data Science & Libraries">
+                            {% elif "programming" in title_lower or "code" in title_lower %}
                             <img src="{% static 'images/skills/python-original.svg' %}" alt="Programming">
-                            {% elif "Full Stack" in s.title %}
+                            {% elif "full stack" in title_lower or "fullstack" in title_lower or "web" in title_lower %}
                             <img src="{% static 'images/skills/html5-original.svg' %}" alt="Full Stack Development">
-                            {% elif "QA" in s.title or "Automation" in s.title %}
+                            {% elif "qa" in title_lower or "automation" in title_lower or "testing" in title_lower %}
                             <img src="{% static 'images/skills/playwright-original.svg' %}" alt="QA Automation">
-                            {% elif "Database" in s.title %}
+                            {% elif "database" in title_lower or "sql" in title_lower or "db" in title_lower %}
                             <img src="{% static 'images/skills/mysql-original.svg' %}" alt="Databases">
-                            {% elif "Tool" in s.title %}
+                            {% elif "tool" in title_lower or "devops" in title_lower or "cloud" in title_lower or "git" in title_lower %}
                             <img src="{% static 'images/skills/git-original.svg' %}" alt="Development Tools">
                             {% else %}
                             <img src="{% static 'images/skills/devicon-original.svg' %}" alt="Technology">
@@ -368,6 +371,7 @@
                     </div>
                     <div class="skill-list skill-tags" data-skills="{{s.skills}}"></div>
                 </div>
+                {% endwith %}
                 {% endfor %}
             </div>
         </div>

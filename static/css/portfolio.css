@@ -1083,8 +1083,13 @@ section {
 .theme-qa { --theme-color: #2ea043; --theme-bg: rgba(46, 160, 67, 0.08); --theme-border: rgba(46, 160, 67, 0.15); }
 .theme-db { --theme-color: #00758f; --theme-bg: rgba(0, 117, 143, 0.08); --theme-border: rgba(0, 117, 143, 0.15); }
 .theme-tools { --theme-color: #f1502f; --theme-bg: rgba(241, 80, 47, 0.08); --theme-border: rgba(241, 80, 47, 0.15); }
+.theme-ds, .theme-data { --theme-color: #10b981; --theme-bg: rgba(16, 185, 129, 0.08); --theme-border: rgba(16, 185, 129, 0.18); }
+.theme-cloud, .theme-devops { --theme-color: #0284c7; --theme-bg: rgba(2, 132, 199, 0.08); --theme-border: rgba(2, 132, 199, 0.18); }
 
 .skill-card {
+    --theme-color: var(--accent, #4f46e5);
+    --theme-bg: rgba(79, 70, 229, 0.08);
+    --theme-border: rgba(79, 70, 229, 0.18);
     background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(252,251,255,0.8));
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -1128,12 +1133,12 @@ section {
 }
 
 .skill-tags span {
-    background: var(--theme-bg);
+    background: var(--theme-bg, rgba(79, 70, 229, 0.08));
     padding: 8px 13px;
     border-radius: 7px;
     font-size: 0.8rem;
-    color: var(--theme-color);
-    border: 1px solid var(--theme-border);
+    color: var(--theme-color, #4f46e5);
+    border: 1px solid var(--theme-border, rgba(79, 70, 229, 0.18));
     transition: var(--transition-fast);
 }
 
@@ -2753,6 +2758,9 @@ section {
     margin-top: 35px;
 }
 .capability-card {
+    --theme-color: var(--accent, #4f46e5);
+    --theme-bg: rgba(79, 70, 229, 0.08);
+    --theme-border: rgba(79, 70, 229, 0.18);
     background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -2780,7 +2788,7 @@ section {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--theme-bg);
+    background: var(--theme-bg, rgba(79, 70, 229, 0.08));
     border-radius: 12px;
 }
 
@@ -2824,7 +2832,7 @@ section {
 .capability-accent {
     width: 3px;
     height: 34px;
-    background-color: var(--theme-color);
+    background-color: var(--theme-color, #4f46e5);
     border-radius: 3px;
 }
 .capability-title {
