@@ -7,8 +7,8 @@ ENV/
 env.bak/
 venv.bak/
 
-# Database (tracked for this portfolio setup)
-# db.sqlite3
+# Database
+db.sqlite3
 db.sqlite3-journal
 
 # Media files (tracked for this portfolio setup)

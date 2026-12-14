@@ -1,0 +1,23 @@
+{# One vertical book spine on the left bookshelf. Expects: p, n (1-based index) #}
+<button type="button"
+        class="lib-book{% if n == 1 %} is-active{% endif %}"
+        data-lib-select="{{ n|add:'-1' }}"
+        data-project-id="{{ p.id }}"
+        style="--b: {{ n }};"
+        aria-pressed="{% if n == 1 %}true{% else %}false{% endif %}"
+        aria-label="Open project {{ n|stringformat:'02d' }}: {{ p.title }}"
+        title="{{ p.title }} — {{ p.category }}">
+    <span class="lib-book-icon" aria-hidden="true">
+        {% with cat=p.category|lower %}
+        {% if "qa" in cat or "test" in cat or "auto" in cat %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        {% elif "ai" in cat or "ml" in cat or "gen" in cat %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        {% endif %}
+        {% endwith %}
+    </span>
+    <span class="lib-book-title">{{ p.title }}</span>
+    <span class="lib-book-num">{{ n|stringformat:"02d" }}</span>
+</button>

@@ -1,337 +1,284 @@
-document.addEventListener('DOMContentLoaded', () => {
-    initHeroAnimation();
-    initSkillTags();
-    initTiltCards();
-    initMobileMenu();
-    initScrollReveal();
-    initPosterTransition();
-    initBackgroundDepth();
-});
+/* portfolio.js — behaviour for the public site. Everything degrades without JS. */
+(function () {
+    'use strict';
 
-function initHeroAnimation() {
-    const title = document.querySelector('.poster-title');
-    const subtitle = document.querySelector('.poster-subtitle');
-    const tagline = document.querySelector('.poster-tagline');
-    const indicator = document.querySelector('.scroll-indicator');
-    const bg = document.querySelector('.poster-3d-element');
-    
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // Show everything immediately for reduced motion
-        [title, subtitle, tagline, indicator, bg].forEach(el => {
-            if (el) { el.style.opacity = '1'; el.style.transform = 'none'; el.style.filter = 'none'; }
-        });
-        return;
-    }
-    
-    // Safety check to prevent duplicate initialization
-    if (title && title.hasAttribute('data-animated')) return;
-    if (title) title.setAttribute('data-animated', 'true');
-    
-    // Split title into words for subtle stagger
-    if (title) {
-        const text = title.textContent;
-        title.setAttribute('aria-label', text);
-        title.innerHTML = '';
-        title.style.opacity = '1'; // Fix: make parent visible so child span animations show
-        title.style.transform = 'none';
-        title.style.filter = 'none';
-        const words = text.split(' ');
-        words.forEach((word, i) => {
-            const span = document.createElement('span');
-            span.textContent = word;
-            span.style.display = 'inline-block';
-            span.style.opacity = '0';
-            span.style.transform = 'translateY(35px)';
-            span.style.filter = 'blur(8px)';
-            span.style.animation = `heroTextReveal 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) ${0.3 + (i * 0.1)}s forwards`;
-            title.appendChild(span);
-            
-            if (i < words.length - 1) {
-                title.appendChild(document.createTextNode(' '));
-            }
-        });
-    }
-    
-    if (bg) {
-        bg.style.opacity = '0';
-        bg.style.transform = 'scale(0.92)';
-        bg.style.animation = 'heroBgReveal 1.8s ease-out forwards, heroBgBreathe 12s ease-in-out infinite 1.8s';
-    }
-    
-    if (subtitle) {
-        subtitle.style.opacity = '0';
-        subtitle.style.transform = 'translateY(15px)';
-        subtitle.style.letterSpacing = '8px';
-        subtitle.style.animation = 'heroSubtitleReveal 1s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s forwards';
-    }
-    
-    if (tagline) {
-        tagline.style.opacity = '0';
-        tagline.style.transform = 'translateY(12px)';
-        tagline.style.animation = 'heroFadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.6s forwards';
-    }
-    
-    if (indicator) {
-        indicator.style.opacity = '0';
-        indicator.style.transform = 'translateX(15px)';
-        indicator.style.animation = 'heroFadeLeft 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 2.0s forwards';
-    }
-}
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// The hamburger button was rendered on small screens but nothing was wired to it,
-// so the nav links (hidden via CSS at <=900px) could never be opened.
-function initMobileMenu() {
-    const btn = document.querySelector('.menu-btn');
-    const links = document.querySelector('.navlinks');
-    if (!btn || !links) return;
-
-    const setOpen = (open) => {
-        links.classList.toggle('open', open);
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    };
-
-    btn.setAttribute('aria-expanded', 'false');
-    btn.addEventListener('click', () => setOpen(!links.classList.contains('open')));
-    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
-}
-
-function initSkillTags() {
-    document.querySelectorAll('.skill-tags').forEach(el => {
-        const skillsAttr = el.getAttribute('data-skills');
-        if (!skillsAttr) return;
-        const skills = skillsAttr.split(',');
-        skills.forEach(skill => {
-            if (skill.trim()) {
-                const span = document.createElement('span');
-                span.textContent = skill.trim();
-                el.appendChild(span);
-            }
-        });
+    document.addEventListener('DOMContentLoaded', function () {
+        initNav();
+        initScroll();
+        initReveal();
+        initCounters();
+        initFilters();
+        initLibrary();
     });
-}
 
-function initPosterTransition() {
-    const introScreen = document.querySelector('.intro-screen');
-    const indicator = document.querySelector('.intro-scroll-line');
-    const nav = document.querySelector('.portfolio-navbar');
-    
-    // If no intro screen, nav should be visible immediately
-    if (nav && !introScreen) {
-        nav.classList.add('visible');
-    }
-    
-    window.addEventListener('scroll', () => {
-        const scrolled = window.scrollY;
-        
-        if (indicator) {
-            if (scrolled > 50) indicator.style.opacity = '0';
-            else indicator.style.opacity = '1';
+    /* Navigation: scrolled state and mobile menu */
+    function initNav() {
+        var header = document.querySelector('.nav');
+        var toggle = document.querySelector('.nav-toggle');
+        var links = document.getElementById('navLinks');
+        if (!header) return;
+
+        if (toggle && links) {
+            var setOpen = function (open) {
+                links.classList.toggle('is-open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+            toggle.addEventListener('click', function () { setOpen(!links.classList.contains('is-open')); });
+            links.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
         }
-        
-        if (introScreen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            if (scrolled > 0 && scrolled < window.innerHeight) {
-                const progress = Math.min(scrolled / (window.innerHeight * 0.5), 1);
-                introScreen.style.opacity = 1 - (progress * 0.25);
-                introScreen.style.transform = `translateY(${-20 * progress}px) scale(${1 - (0.02 * progress)})`;
-            } else if (scrolled === 0) {
-                introScreen.style.opacity = '1';
-                introScreen.style.transform = 'translateY(0) scale(1)';
+
+        // Highlight the section in view on the homepage
+        var sections = document.querySelectorAll('main section[id]');
+        if (sections.length && 'IntersectionObserver' in window && links) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    links.querySelectorAll('a[href^="#"]').forEach(function (a) {
+                        a.setAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id ? 'true' : 'false');
+                    });
+                });
+            }, { rootMargin: '-45% 0px -50% 0px' });
+            sections.forEach(function (s) { io.observe(s); });
+        }
+    }
+
+    /* Scroll progress, nav background, timeline draw-in. Throttled to one frame. */
+    function initScroll() {
+        var bar = document.getElementById('scroll-progress');
+        var header = document.querySelector('.nav');
+        var intro = document.querySelector('.intro-screen');
+        var timelines = document.querySelectorAll('.timeline');
+        var ticking = false;
+
+        function update() {
+            ticking = false;
+            var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            var max = (document.documentElement.scrollHeight - window.innerHeight) || 1;
+            if (bar) bar.style.width = Math.min(100, (y / max) * 100) + '%';
+            if (header) {
+                header.classList.toggle('is-scrolled', y > 24);
+                if (intro) header.classList.toggle('is-visible', y > window.innerHeight * 0.85);
             }
-        }
-        
-        if (nav && introScreen) {
-            if (scrolled > window.innerHeight * 0.9) nav.classList.add('visible');
-            else nav.classList.remove('visible');
-        }
-    });
-}
 
-function initTiltCards() {
-    // Removed excessive 3D tilt animation on every card to maintain a calm, premium editorial feel
-}
-
-// Background depth parallax
-function initBackgroundDepth() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    
-    // Scroll interaction only (removed excessive mousemove parallax)
-    const bgElements = document.querySelectorAll('.bg-orb, .bg-ring, .bg-grid, .bg-timeline-graphic, .bg-orbital-paths, .bg-pattern-dots');
-    
-    window.addEventListener('scroll', () => {
-        const scrolled = window.pageYOffset;
-        bgElements.forEach((el, index) => {
-            const speed = (index % 4 + 1) * 0.02; // Reduced speed for subtlety
-            el.style.transform = `translateY(${scrolled * speed}px)`;
-        });
-        
-        // Navbar shadow on scroll
-        const nav = document.querySelector('.portfolio-navbar');
-        if (nav) {
-            if (scrolled > 50) nav.classList.add('scrolled');
-            else nav.classList.remove('scrolled');
-        }
-    });
-}
-
-function initScrollReveal() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
-            el.classList.add('is-revealed');
-        });
-        return;
-    }
-    
-    const elements = document.querySelectorAll('.reveal-on-scroll');
-    if (!elements.length) return;
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-revealed');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
-    
-    elements.forEach(el => observer.observe(el));
-}
-
-
-// Keyboard Shortcuts System
-const PortfolioShortcuts = (function() {
-    let shortcutsEnabled = true;
-    const storageKey = 'portfolioKeyboardShortcuts';
-    
-    const modal = document.getElementById('shortcuts-modal');
-    const toggle = document.getElementById('keyboard-shortcuts-toggle');
-    const closeBtn = document.getElementById('close-shortcuts-btn');
-    const footerBtn = document.getElementById('open-shortcuts-footer');
-    
-    // Init state
-    const saved = localStorage.getItem(storageKey);
-    if (saved === 'disabled') {
-        shortcutsEnabled = false;
-        if(toggle) toggle.checked = false;
-    }
-
-    function isTypingTarget(el) {
-        if (!el) return false;
-        const tag = el.tagName.toUpperCase();
-        if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(tag)) return true;
-        if (el.isContentEditable) return true;
-        return false;
-    }
-
-    function openHelp() {
-        if (!modal) return;
-        modal.style.display = 'flex';
-        if (closeBtn) closeBtn.focus();
-    }
-
-    function closeHelp() {
-        if (!modal) return;
-        modal.style.display = 'none';
-        if (footerBtn) footerBtn.focus();
-    }
-
-    function handleKeydown(e) {
-        // Protect inputs
-        if (isTypingTarget(e.target)) return;
-        
-        // Protect modifiers
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        
-        const key = e.key;
-        
-        // Always allow Escape to close modal
-        if (key === 'Escape') {
-            closeHelp();
-            return;
-        }
-
-        // Always allow ? to open modal regardless of disabled state
-        if (key === '?') {
-            openHelp();
-            return;
-        }
-
-        if (!shortcutsEnabled) return;
-
-        // Navigation
-        const routes = window.portfolioRoutes;
-        if (!routes) return;
-        
-        const lowerKey = key.toLowerCase();
-        
-        switch (lowerKey) {
-            case 'h':
-                window.location.href = routes.home;
-                break;
-            case 'p':
-                window.location.href = routes.projects;
-                break;
-            case 'r':
-                window.location.href = routes.resume;
-                break;
-            case 'l':
-                window.location.href = routes.learn;
-                break;
-            case 's':
-                window.location.href = routes.status;
-                break;
-            case 'a':
-                if (typeof window.openAIChat === 'function') {
-                    e.preventDefault();
-                    window.openAIChat();
-                } else {
-                    const aiBtn = document.getElementById('ai-chat-btn');
-                    if (aiBtn) aiBtn.click();
-                }
-                break;
-        }
-    }
-
-    function setup() {
-        document.addEventListener('keydown', handleKeydown);
-        
-        if (modal) {
-            modal.addEventListener('click', closeHelp);
-        }
-        
-        if (closeBtn) {
-            closeBtn.addEventListener('click', closeHelp);
-        }
-        
-        if (footerBtn) {
-            footerBtn.addEventListener('click', openHelp);
-        }
-        
-        if (toggle) {
-            toggle.addEventListener('change', function(e) {
-                shortcutsEnabled = e.target.checked;
-                localStorage.setItem(storageKey, shortcutsEnabled ? 'enabled' : 'disabled');
+            timelines.forEach(function (tl) {
+                var r = tl.getBoundingClientRect();
+                var vh = window.innerHeight;
+                var p = (vh * 0.7 - r.top) / (r.height || 1);
+                tl.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3));
             });
         }
+        function request() {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }
+        window.addEventListener('scroll', request, { passive: true });
+        window.addEventListener('resize', request);
+        update();
     }
 
-    return {
-        init: setup
-    };
+    /* Reveal-on-scroll for .reveal, .reveal-book, .skill-card, .shelf-wrap, .tl-item */
+    function initReveal() {
+        var selector = '.reveal, .reveal-book, .skill-card, .shelf-wrap, .tl-item';
+        var targets = document.querySelectorAll(selector);
+        if (!targets.length) return;
+        if (reduceMotion || !('IntersectionObserver' in window)) {
+            targets.forEach(function (el) { el.classList.add('is-in'); });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) {
+                    en.target.classList.add('is-in');
+                    io.unobserve(en.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+        targets.forEach(function (el) { io.observe(el); });
+    }
+
+    /* Count-up for numeric achievement highlights, e.g. "150+" or "9.10" */
+    function initCounters() {
+        var nodes = document.querySelectorAll('[data-count]');
+        if (!nodes.length) return;
+        var run = function (el) {
+            var m = /^(\d+(?:\.\d+)?)(.*)$/.exec(el.getAttribute('data-count') || '');
+            if (!m || reduceMotion) return;
+            var end = parseFloat(m[1]), suffix = m[2], decimals = (m[1].split('.')[1] || '').length;
+            var start = null, dur = 1400;
+            var step = function (ts) {
+                if (start === null) start = ts;
+                var t = Math.min(1, (ts - start) / dur);
+                var eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = (end * eased).toFixed(decimals) + suffix;
+                if (t < 1) window.requestAnimationFrame(step);
+            };
+            el.textContent = (0).toFixed(decimals) + suffix;
+            window.requestAnimationFrame(step);
+        };
+        if (!('IntersectionObserver' in window)) return;
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { run(en.target); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.6 });
+        nodes.forEach(function (n) { io.observe(n); });
+    }
+
+    /* Certification filters */
+    function initFilters() {
+        document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+            var buttons = group.querySelectorAll('[data-filter]');
+            var scope = document.querySelector(group.getAttribute('data-filter-group'));
+            if (!scope) return;
+            var items = scope.querySelectorAll('[data-category]');
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var f = btn.getAttribute('data-filter');
+                    buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+                    items.forEach(function (it) {
+                        it.hidden = !(f === 'all' || it.getAttribute('data-category') === f);
+                    });
+                });
+            });
+        });
+    }
+
+    /* ======================================================================
+       Interactive Project Bookshelf & Open Book Library
+       ====================================================================== */
+    function initLibrary() {
+        var root = document.querySelector('[data-library]');
+        if (!root) return;
+
+        var books = Array.prototype.slice.call(root.querySelectorAll('[data-lib-select]'));
+        var spreads = Array.prototype.slice.call(root.querySelectorAll('[data-lib-spread]'));
+        var dots = Array.prototype.slice.call(root.querySelectorAll('[data-lib-dot]'));
+        var prevBtn = root.querySelector('[data-lib-prev]');
+        var nextBtn = root.querySelector('[data-lib-next]');
+        var statusEl = root.querySelector('[data-lib-status]');
+        var turnLeaf = root.querySelector('[data-lib-turn]');
+        var stage = root.querySelector('[data-lib-stage]');
+        var total = spreads.length;
+        if (!total) return;
+
+        var noun = root.getAttribute('data-lib-noun') || 'Project';
+        var current = 0;
+        var turnTimer = null;
+        var enterTimer = null;
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+        // Graceful fallback if any project screenshot fails to load
+        root.querySelectorAll('[data-lib-img]').forEach(function (img) {
+            img.addEventListener('error', function () {
+                img.hidden = true;
+                var fb = img.parentElement && img.parentElement.querySelector('.lib-preview-fallback');
+                if (fb) fb.hidden = false;
+            });
+        });
+
+        function triggerTurn(dir) {
+            if (!turnLeaf || reduceMotion) return;
+            clearTimeout(turnTimer);
+            turnLeaf.classList.remove('is-turning-next', 'is-turning-prev');
+            void turnLeaf.offsetWidth;
+            turnLeaf.classList.add(dir >= 0 ? 'is-turning-next' : 'is-turning-prev');
+            turnTimer = setTimeout(function () {
+                turnLeaf.classList.remove('is-turning-next', 'is-turning-prev');
+            }, 560);
+        }
+
+        function selectProject(index, instant) {
+            index = Math.max(0, Math.min(total - 1, index));
+            if (index === current && !instant) return;
+
+            if (!instant) root.classList.add('has-interacted');
+            var dir = index >= current ? 1 : -1;
+            if (!instant) triggerTurn(dir);
+            clearTimeout(enterTimer);
+
+            spreads.forEach(function (sp, i) {
+                var active = i === index;
+                sp.hidden = !active;
+                sp.classList.toggle('is-active', active);
+                sp.classList.remove('is-entering');
+                if (active) {
+                    var img = sp.querySelector('[data-lib-img]');
+                    if (img && img.loading === 'lazy') img.loading = 'eager';
+                    if (!instant && !reduceMotion) {
+                        void sp.offsetWidth;
+                        sp.classList.add('is-entering');
+                        enterTimer = setTimeout(function () { sp.classList.remove('is-entering'); }, 450);
+                    }
+                }
+            });
+
+            books.forEach(function (btn) {
+                var idx = parseInt(btn.getAttribute('data-lib-select'), 10);
+                var active = idx === index;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                if (active && !instant && btn.scrollIntoView) {
+                    btn.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
+                }
+            });
+
+            dots.forEach(function (dot, i) {
+                var active = i === index;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+
+            if (prevBtn) prevBtn.disabled = index === 0;
+            if (nextBtn) nextBtn.disabled = index === total - 1;
+            if (statusEl) {
+                var title = spreads[index].getAttribute('data-project-title') || '';
+                statusEl.textContent = noun + ' ' + pad2(index + 1) + ' of ' + pad2(total) + (title ? ' \u2014 ' + title : '');
+            }
+
+            current = index;
+        }
+
+        root.addEventListener('keydown', function (e) {
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowRight') { e.preventDefault(); selectProject(current + 1, false); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); selectProject(current - 1, false); }
+            else if (e.key === 'Home') { e.preventDefault(); selectProject(0, false); }
+            else if (e.key === 'End') { e.preventDefault(); selectProject(total - 1, false); }
+        });
+
+        books.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var idx = parseInt(btn.getAttribute('data-lib-select'), 10);
+                if (!isNaN(idx)) selectProject(idx, false);
+            });
+        });
+
+        dots.forEach(function (dot) {
+            dot.addEventListener('click', function () {
+                var idx = parseInt(dot.getAttribute('data-lib-dot'), 10);
+                if (!isNaN(idx)) selectProject(idx, false);
+            });
+        });
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { selectProject(current - 1, false); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { selectProject(current + 1, false); });
+
+        if (stage) {
+            var x0 = null;
+            stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+            stage.addEventListener('touchend', function (e) {
+                if (x0 === null) return;
+                var dx = e.changedTouches[0].clientX - x0;
+                x0 = null;
+                if (Math.abs(dx) > 50) selectProject(current + (dx < 0 ? 1 : -1), false);
+            }, { passive: true });
+        }
+
+        selectProject(0, true);
+    }
 })();
-
-document.addEventListener('DOMContentLoaded', function() {
-    PortfolioShortcuts.init();
-});
-
-
-// Scroll Progress Bar & Navbar background
-window.addEventListener('scroll', () => {
-    const scrollProgress = document.getElementById('scroll-progress');
-    if (scrollProgress) {
-        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrollPercent = (scrollTop / scrollHeight) * 100;
-        scrollProgress.style.width = scrollPercent + '%';
-    }
-});
-

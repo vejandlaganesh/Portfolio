@@ -84,3 +84,49 @@ def categorize_techs(value):
             result["Other"].append(tech)
             
     return list(result.items())
+
+
+# ---------------------------------------------------------------------------
+# Project cover image: ONE source of truth for home, detail and compare pages.
+# Priority: image uploaded in the admin  ->  bundled screenshot for a known title  ->  ''.
+# (Previously the bundled screenshot always won, so admin uploads were silently ignored.)
+# ---------------------------------------------------------------------------
+from django.templatetags.static import static as _static_url
+
+PROJECT_COVER_FALLBACKS = (
+    ("carrier", "images/projects/Carrierguide.png"),
+    ("newedu", "images/projects/Newedu.png"),
+    ("playwright", "images/projects/playwright.png"),
+    ("scriptoria", "images/projects/Scriptoria.png"),
+    ("sociopedia", "images/projects/Sociopedia.png"),
+    ("urban", "images/projects/UrbanVerse.png"),
+)
+
+@register.filter
+def project_cover(project):
+    image = getattr(project, "project_image", None)
+    if image:
+        try:
+            return image.url
+        except ValueError:
+            pass
+    title = (getattr(project, "title", "") or "").lower()
+    for key, path in PROJECT_COVER_FALLBACKS:
+        if key in title:
+            return _static_url(path)
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# Bookshelf: lay every published project out as books, a fixed number per shelf.
+# Returns [[(1, project), (2, project), ...], [(10, project), ...]] so the
+# template can draw one plank under each row. Featured projects come first.
+# ---------------------------------------------------------------------------
+@register.simple_tag
+def shelf_rows(featured, more, per_row=9):
+    books = list(featured or []) + list(more or [])
+    per_row = max(1, int(per_row))
+    return [
+        [(start + offset + 1, project) for offset, project in enumerate(books[start:start + per_row])]
+        for start in range(0, len(books), per_row)
+    ]

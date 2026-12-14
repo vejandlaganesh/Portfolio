@@ -1,98 +1,60 @@
 {% extends 'base.html' %}
-{% block navbar %}{% endblock %}
+
+{% block title %}Resume — {{ profile.name|default:"Ganesh Sharma" }}{% endblock %}
+{% block meta_description %}Download the latest resume and cover letter.{% endblock %}
+
 {% block content %}
-<style>
-    .resume-actions .btn-primary.btn-accent,
-    .hero-actions .btn-primary.btn-accent {
-        background: var(--accent-primary) !important;
-        background-color: var(--accent-primary) !important;
-        color: #FFFFFF !important;
-        border: 1px solid var(--accent-primary) !important;
-    }
-    
-    .resume-actions .btn-primary.btn-accent:hover,
-    .hero-actions .btn-primary.btn-accent:hover {
-        background: #2f3ec0 !important;
-        background-color: #2f3ec0 !important;
-        color: #FFFFFF !important;
-        border-color: #2f3ec0 !important;
-    }
-</style>
-<main id="resume-center" class="resume-page">
-    <div class="resume-content">
-        <div class="cert-section-header">
-            <span class="section-label" style="justify-content: center; margin: 0 auto 20px;"><span class="accent-line"></span>RESUME CENTER</span>
-            <h2 style="margin-bottom: 50px;">Choose a resume document.</h2>
-        </div>
+<section class="section page-top">
+    <div class="container">
+        <header class="section-head reveal">
+            <p class="eyebrow">Resume</p>
+            <h1 style="font-size:clamp(2.4rem,5vw,3.8rem);">Resume & cover letter.</h1>
+            <p class="section-lede">View or download the version that suits your role.</p>
+        </header>
 
-        <div class="resume-list">
-            <!-- 1-Page Resume -->
-            <div class="resume-card">
-                <div class="resume-info" style="text-align: left;">
-                    <div class="resume-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    </div>
-                    <div class="resume-text">
-                        <h4 class="resume-title">1-Page Resume</h4>
-                        <div class="resume-meta">Current Resume</div>
-                    </div>
+        <div class="resume-grid">
+            <article class="resume-card reveal">
+                <span class="doc-icon" aria-hidden="true"></span>
+                <h3>One-page resume</h3>
+                <p>A concise summary for quick reviews and first screens.</p>
+                {% if one_page and one_page.file %}
+                <div class="actions">
+                    <a class="btn btn--ghost btn--small" href="{{ one_page.file.url }}" target="_blank" rel="noopener noreferrer">View</a>
+                    <a class="btn btn--primary btn--small" href="{% url 'resume_download' one_page.id %}" target="_blank" rel="noopener noreferrer">Download ↓</a>
                 </div>
-                <div class="resume-actions">
-                    {% if one_page and one_page.file %}
-                        <a href="{{ one_page.file.url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary outline-btn">View</a>
-                        <a href="{% url 'resume_download' one_page.id %}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-accent">Download Resume ↓</a>
-                    {% else %}
-                        <span style="color: var(--text-secondary);">Currently unavailable</span>
-                    {% endif %}
-                </div>
-            </div>
+                {% else %}
+                <p class="missing">Not published yet.</p>
+                {% endif %}
+            </article>
 
-            <!-- 2-Page Resume -->
-            <div class="resume-card">
-                <div class="resume-info" style="text-align: left;">
-                    <div class="resume-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    </div>
-                    <div class="resume-text">
-                        <h4 class="resume-title">2-Page Resume</h4>
-                        <div class="resume-meta">Detailed Resume</div>
-                    </div>
+            <article class="resume-card reveal" style="--i:1;">
+                <span class="doc-icon" aria-hidden="true"></span>
+                <h3>Two-page resume</h3>
+                <p>The full version with project detail and certifications.</p>
+                {% if two_page and two_page.file %}
+                <div class="actions">
+                    <a class="btn btn--ghost btn--small" href="{{ two_page.file.url }}" target="_blank" rel="noopener noreferrer">View</a>
+                    <a class="btn btn--primary btn--small" href="{% url 'resume_download' two_page.id %}" target="_blank" rel="noopener noreferrer">Download ↓</a>
                 </div>
-                <div class="resume-actions">
-                    {% if two_page and two_page.file %}
-                        <a href="{{ two_page.file.url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary outline-btn">View</a>
-                        <a href="{% url 'resume_download' two_page.id %}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-accent">Download Resume ↓</a>
-                    {% else %}
-                        <span style="color: var(--text-secondary);">Currently unavailable</span>
-                    {% endif %}
-                </div>
-            </div>
+                {% else %}
+                <p class="missing">Not published yet.</p>
+                {% endif %}
+            </article>
 
-            <!-- Cover Letter -->
-            <div class="resume-card">
-                <div class="resume-info" style="text-align: left;">
-                    <div class="resume-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                    </div>
-                    <div class="resume-text">
-                        <h4 class="resume-title">Cover Letter</h4>
-                        <div class="resume-meta">Professional Letter</div>
-                    </div>
+            <article class="resume-card reveal" style="--i:2;">
+                <span class="doc-icon" aria-hidden="true"></span>
+                <h3>Cover letter</h3>
+                <p>A tailored introduction to accompany an application.</p>
+                {% if cover_letter and cover_letter.file %}
+                <div class="actions">
+                    <a class="btn btn--ghost btn--small" href="{{ cover_letter.file.url }}" target="_blank" rel="noopener noreferrer">View</a>
+                    <a class="btn btn--primary btn--small" href="{% url 'resume_download' cover_letter.id %}" target="_blank" rel="noopener noreferrer">Download ↓</a>
                 </div>
-                <div class="resume-actions">
-                    {% if cover_letter and cover_letter.file %}
-                        <a href="{{ cover_letter.file.url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary outline-btn">View</a>
-                        <a href="{% url 'resume_download' cover_letter.id %}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-accent">Download ↓</a>
-                    {% else %}
-                        <span style="color: var(--text-secondary);">Currently unavailable</span>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <div style="margin-top: 40px;">
-            <a href="{% url 'home' %}" class="resume-back-button">← Back to Portfolio</a>
+                {% else %}
+                <p class="missing">Not published yet.</p>
+                {% endif %}
+            </article>
         </div>
     </div>
-</main>
+</section>
 {% endblock %}

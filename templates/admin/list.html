@@ -94,7 +94,7 @@
 </div>
 
 {% if items.0.order != None %}
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var el = document.querySelector('.cms-grid');
@@ -115,6 +115,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
                     },
                     body: JSON.stringify(order)
                 }).then(function(response) {

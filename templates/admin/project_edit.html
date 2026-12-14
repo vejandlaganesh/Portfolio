@@ -18,6 +18,17 @@
         </div>
         {% endif %}
         
+        {% if errors %}
+        <div class="cms-alert error">
+            <h4 style="margin: 0 0 8px 0;">Please correct the errors below:</h4>
+            <ul style="margin: 0; padding-left: 20px;">
+                {% for field, error_list in errors.items %}
+                    <li><strong>{{ field|title }}:</strong> {{ error_list.0 }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
         {% for field_name, model in fields %}
         <div class="cms-form-group">
             <label style="text-transform: capitalize;">{{ field_name|replace_underscore }}</label>
@@ -26,6 +37,14 @@
                 <textarea name="{{ field_name }}" rows="6">{{ object|get_attr:field_name }}</textarea>
             
             {% elif 'image' in field_name or field_name == 'resume' or field_name == 'cert_file' or field_name == 'profile_photo' %}
+                {% if field_name == 'project_image' %}
+                <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 12px;">
+                    {% with cover=object|project_cover %}
+                    {% if cover %}<img src="{{ cover }}" alt="" style="width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--cms-border);">{% endif %}
+                    {% endwith %}
+                    <div style="font-size: 13px; color: var(--cms-text-muted);">This is the cover visitors see on the homepage and project page. Upload a new image to replace it; if you leave this empty, the bundled screenshot for this project is used.</div>
+                </div>
+                {% endif %}
                 <input type="file" name="{{ field_name }}" style="padding: 10px; border: 1px dashed var(--cms-border); background: var(--cms-surface-soft);">
                 {% if object and object|get_attr:field_name %}
                     <div style="font-size: 13px; margin-top: 8px; color: var(--cms-text-secondary);">Current file: {{ object|get_attr:field_name }}</div>
@@ -33,6 +52,19 @@
                         <input type="checkbox" name="clear_{{ field_name }}"> Clear current file
                     </label>
                 {% endif %}
+                
+            {% elif field_name == 'status' %}
+                <select name="status" required style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--cms-border); background: var(--cms-surface-soft); color: var(--cms-text-primary);">
+                    <option value="published" {% if object.status == 'published' or not object.status %}selected{% endif %}>Published (visible on site)</option>
+                    <option value="draft" {% if object.status == 'draft' %}selected{% endif %}>Draft (hidden from site)</option>
+                </select>
+                <div style="font-size: 13px; color: var(--cms-text-muted); margin-top: 6px;">Drafts stay off the public portfolio until you publish them.</div>
+                
+            {% elif field_name == 'project_category' %}
+                <select name="project_category" required style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--cms-border); background: var(--cms-surface-soft); color: var(--cms-text-primary);">
+                    <option value="featured" {% if object.project_category == 'featured' %}selected{% endif %}>Featured (open-book spread on homepage)</option>
+                    <option value="more" {% if object.project_category == 'more' or not object.project_category %}selected{% endif %}>More (book on the shelf)</option>
+                </select>
                 
             {% elif field_name == 'featured' or field_name == 'is_current' %}
                 <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer; border: 1px solid var(--cms-border); padding: 12px 14px; border-radius: 10px;">

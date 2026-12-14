@@ -65,6 +65,13 @@
                     <option value="cover_letter" {% if object.document_type == 'cover_letter' %}selected{% endif %}>Cover Letter</option>
                 </select>
                 
+            {% elif field_name == 'status' %}
+                <select name="status" required style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--cms-border); background: var(--cms-surface-soft); color: var(--cms-text-primary);">
+                    <option value="published" {% if object.status == 'published' or not object.status %}selected{% endif %}>Published (visible on site)</option>
+                    <option value="draft" {% if object.status == 'draft' %}selected{% endif %}>Draft (hidden from site)</option>
+                </select>
+                <div style="font-size: 13px; color: var(--cms-text-muted); margin-top: 6px;">Drafts stay off the public portfolio until you publish them.</div>
+                
             {% elif field_name == 'project_category' %}
                 <select name="{{ field_name }}" required style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--cms-border); background: var(--cms-surface-soft); color: var(--cms-text-primary);">
                     <option value="featured" {% if object.project_category == 'featured' %}selected{% endif %}>Featured Project</option>

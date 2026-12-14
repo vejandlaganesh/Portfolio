@@ -1,8 +1,7 @@
 {% extends 'base.html' %}
-{% load admin_tags %}
-{% load static %}
+{% load admin_tags static %}
 
-{% block title %}Ganesh Sharma — Portfolio{% endblock %}
+{% block body_class %}page-home{% endblock %}
 
 {% block intro %}
 <section class="intro-screen">
@@ -19,699 +18,454 @@
 {% endblock %}
 
 {% block content %}
-<style>
-    .hero-cta .btn-primary.btn-accent {
-        background: var(--accent-primary) !important;
-        background-color: var(--accent-primary) !important;
-        color: #FFFFFF !important;
-        border: 1px solid var(--accent-primary) !important;
-    }
 
-    .hero-cta .btn-primary.btn-accent:hover {
-        background: #2f3ec0 !important;
-        background-color: #2f3ec0 !important;
-        color: #FFFFFF !important;
-        border-color: #2f3ec0 !important;
-    }
+<!-- HERO -->
+<section class="hero" id="top">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow" style="animation: rise .9s var(--ease) .05s both;">AI/ML & Generative AI · Full-stack · QA automation</p>
+            <h1 class="hero-title" aria-label="Building intelligent applications with Generative AI.">
+                <span class="line"><span class="word" style="--w:0" aria-hidden="true">Building</span> <span class="word" style="--w:1" aria-hidden="true">intelligent</span></span>
+                <span class="line"><span class="word" style="--w:2" aria-hidden="true">applications</span> <span class="word" style="--w:3" aria-hidden="true">with</span></span>
+                <span class="line"><em class="word" style="--w:4" aria-hidden="true">Generative AI.</em></span>
+            </h1>
+            <p class="hero-lead">{{ profile.summary|default:"B.Tech graduate in AI/ML building Generative AI applications and full-stack web solutions." }}</p>
 
-    .contact-message-banner.msg-success {
-        background: rgba(40, 167, 69, 0.12);
-        color: #28a745;
-        border: 1px solid rgba(40, 167, 69, 0.25);
-    }
-
-    .contact-message-banner.msg-error {
-        background: rgba(220, 53, 69, 0.12);
-        color: #dc3545;
-        border: 1px solid rgba(220, 53, 69, 0.25);
-    }
-</style>
-<main id="home">
-
-
-    <section class="hero">
-        <div class="bg-layer">
-            <div class="bg-orb orb-1"></div>
-        </div>
-        <div class="container">
-            <div class="hero-inner">
-                <div class="hero-content">
-                    <span class="section-label"><span class="accent-line"></span>AI/ML & Generative AI Engineer |
-                        Full-Stack Developer</span>
-                    <h1>Building Intelligent Applications with AI/ML & Generative AI.</h1>
-                    <div style="margin-bottom: 30px; font-size: 1.1rem; line-height: 1.8; color: var(--text-light);">
-                        <div style="display: flex; align-items: center; gap: 10px;"><span
-                                style="color: var(--accent);">•</span> B.Tech — Computer Science & Engineering (AI & ML)
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 10px;"><span
-                                style="color: var(--accent);">•</span> AI/ML & Generative AI Projects</div>
-                        <div style="display: flex; align-items: center; gap: 10px;"><span
-                                style="color: var(--accent);">•</span> Full-Stack Development</div>
-                        <div style="display: flex; align-items: center; gap: 10px;"><span
-                                style="color: var(--accent);">•</span> QA Automation Experience</div>
-                    </div>
-                    <div class="hero-actions hero-cta">
-                        {% if active_resume %}
-                        <a href="{% url 'resume_download' active_resume.id %}" target="_blank" rel="noopener noreferrer"
-                            class="btn-primary btn-accent">Download Resume ↓</a>
-                        <a href="{% url 'resume_public_center' %}" class="resume-button">View Resume Options ↗</a>
-                        {% else %}
-                        <a href="#projects" class="btn-primary project-view-btn">View Selected Work</a>
-                        <a href="{% url 'resume_public_center' %}" class="resume-button">View Resume ↗</a>
-                        {% endif %}
-                    </div>
-                    <div class="social-links">
-                        {% if profile.github %}<a href="{{profile.github}}" target="_blank" rel="noopener">GitHub</a>{% endif %}
-                        {% if profile.linkedin %}<a href="{{profile.linkedin}}" target="_blank"
-                            rel="noopener">LinkedIn</a>{% endif %}
-                        <a href="mailto:{{profile.email}}">Email</a>
-                    </div>
-                </div>
-                <div class="hero-visual">
-                    <div class="hero-photo-wrapper">
-                        {% if profile.profile_photo %}
-                        <img src="{{ profile.profile_photo.url }}" alt="Profile Photo" class="hero-photo">
-                        {% else %}
-                        <img src="{% static 'images/ganesh.jpeg' %}" alt="Profile Photo" class="hero-photo">
-                        {% endif %}
-                    </div>
-                    <div class="float-tag tech-python">Python</div>
-                    <div class="float-tag tech-genai">GenAI</div>
-                    <div class="float-tag tech-react">React</div>
-                    <div class="float-tag tech-playwright">Playwright</div>
-                </div>
+            <div class="hero-actions">
+                <a class="btn btn--primary" href="#work">View selected work <span class="btn-arrow" aria-hidden="true">→</span></a>
+                {% if active_resume %}
+                <a class="btn btn--ghost" href="{% url 'resume_download' active_resume.id %}" target="_blank" rel="noopener noreferrer">Download resume ↓</a>
+                {% else %}
+                <a class="btn btn--ghost" href="{% url 'resume_public_center' %}">View resume</a>
+                {% endif %}
             </div>
+
+            <div class="hero-social">
+                {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}
+                {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+                <a href="mailto:{{ profile.email }}">Email</a>
+            </div>
+
+            <div class="hero-status"><span class="status-dot" aria-hidden="true"></span> Open to interesting opportunities</div>
         </div>
-    </section>
- 
-    <!-- Achievements & Statistics Marquee Strip -->
-    {% if achievements %}
-    <aside class="achievements-marquee-section" aria-label="Achievements and Highlights Ticker">
-        <div class="achievements-marquee-wrapper">
-            <!-- Primary Track (Accessible to screen readers) -->
-            <div class="achievements-marquee-track">
-                {% for a in achievements %}
-                <div class="achievement-item">
-                    {% if a.link %}
-                    <a href="{{ a.link }}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 12px;">
-                        <span class="achievement-highlight">{{ a.highlight }}</span>
-                        <span class="achievement-label">{{ a.title }}</span>
-                    </a>
+
+        <div class="hero-visual">
+            <div class="polaroid-wrap">
+                <figure class="polaroid">
+                    {% if profile.profile_photo %}
+                    <img src="{{ profile.profile_photo.url }}" alt="Portrait of {{ profile.name|default:'Ganesh' }}">
                     {% else %}
-                    <span class="achievement-highlight">{{ a.highlight }}</span>
-                    <span class="achievement-label">{{ a.title }}</span>
+                    <img src="{% static 'images/ganesh.jpeg' %}" alt="Portrait of Ganesh">
                     {% endif %}
-                    <span class="achievement-separator" aria-hidden="true"></span>
-                </div>
-                {% endfor %}
-            </div>
-
-            <!-- Duplicate Track (Seamless Infinite Loop, Hidden from screen readers) -->
-            <div class="achievements-marquee-track" aria-hidden="true">
-                {% for a in achievements %}
-                <div class="achievement-item">
-                    {% if a.link %}
-                    <a href="{{ a.link }}" tabindex="-1" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 12px;">
-                        <span class="achievement-highlight">{{ a.highlight }}</span>
-                        <span class="achievement-label">{{ a.title }}</span>
-                    </a>
-                    {% else %}
-                    <span class="achievement-highlight">{{ a.highlight }}</span>
-                    <span class="achievement-label">{{ a.title }}</span>
-                    {% endif %}
-                    <span class="achievement-separator" aria-hidden="true"></span>
-                </div>
-                {% endfor %}
+                    <figcaption>AI · GenAI · Full-stack</figcaption>
+                </figure>
+                <span class="sticker sticker--a">Python</span>
+                <span class="sticker sticker--b">GenAI</span>
+                <span class="sticker sticker--c">Playwright</span>
             </div>
         </div>
-    </aside>
-    {% endif %}
+    </div>
+</section>
 
-    <section id="about" class="about-section" style="position: relative;">
-
-        <div class="container">
-            <span class="about-eyebrow reveal-on-scroll">01 — ABOUT</span>
-
-            <div class="about-top-grid reveal-on-scroll">
-                <h2 class="about-heading">Engineering with curiosity<br>& purpose.</h2>
-                <div class="about-supporting">
-                    Focused on Generative AI, full-stack development, and QA automation.
-                </div>
-            </div>
-
-            <div class="about-description reveal-on-scroll"
-                style="margin-top: 50px; margin-bottom: 60px; font-size: 1.15rem; line-height: 1.7; max-width: 800px;">
+<!-- ABOUT -->
+<section class="section" id="about">
+    <div class="container about-grid">
+        <div class="reveal">
+            <p class="eyebrow">About</p>
+            <p class="about-statement" style="margin-top:20px;">Engineering with curiosity and purpose.</p>
+            <p class="about-body">
                 I am a Computer Science graduate specializing in Artificial Intelligence and Machine Learning, with
                 hands-on experience building AI-powered applications, Generative AI systems, full-stack platforms, and
                 automation solutions. I enjoy turning real-world problems into practical software using Python, Machine
                 Learning, Generative AI, React, SQL, and modern development tools.
+            </p>
+            <ul class="focus-list">
+                <li><span>01</span><span>Generative AI</span></li>
+                <li><span>02</span><span>AI / Machine Learning</span></li>
+                <li><span>03</span><span>Full-stack development</span></li>
+                <li><span>04</span><span>QA automation</span></li>
+            </ul>
+        </div>
+        <aside class="availability-card reveal" style="--i:1;">
+            <p class="eyebrow">Available</p>
+            <h3>Let's build something useful together.</h3>
+            <p>Open to AI/ML, Generative AI and full-stack roles. I reply to every message.</p>
+            <a class="btn" href="mailto:{{ profile.email }}">Email me <span class="btn-arrow" aria-hidden="true">→</span></a>
+        </aside>
+    </div>
+</section>
+
+<!-- EXPERIENCE + JOURNEY -->
+<section class="section" id="experience">
+    <div class="container">
+        <header class="section-head reveal">
+            <p class="eyebrow">Experience</p>
+            <h2>Where I've worked.</h2>
+        </header>
+
+        {% if experiences %}
+        <div class="exp-grid">
+            {% for e in experiences %}
+            <article class="exp-card reveal" style="--i:{{ forloop.counter0 }};">
+                <div class="exp-top">
+                    <span class="exp-role">{{ e.role }}</span>
+                    <span class="exp-dates">{{ e.start_date|date:"M Y" }} – {% if e.is_current %}Present{% else %}{{ e.end_date|date:"M Y" }}{% endif %}</span>
+                </div>
+                <div class="exp-company">{{ e.company|title }}{% if e.team %} · {{ e.team }}{% endif %}</div>
+                {% if e.location %}<div class="exp-loc">{{ e.location }}</div>{% endif %}
+                {% if e.bullets %}
+                <ul class="exp-points">
+                    {% for b in e.bullets|split_lines %}<li>{{ b }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <header class="section-head section-head--center reveal" style="margin-top:96px;">
+            <p class="eyebrow">Career journey</p>
+            <h2>Education, work and milestones.</h2>
+        </header>
+
+        {% if career_timeline %}
+        <div class="timeline">
+            <span class="timeline-progress" aria-hidden="true"></span>
+            <ol class="tl-list" style="list-style:none;margin:0;padding:0;">
+                {% for t in career_timeline %}
+                <li class="tl-item">
+                    <span class="tl-dot" aria-hidden="true"></span>
+                    <article class="tl-card">
+                        <div class="tl-meta">
+                            {% if t.category %}<span>{{ t.category }}</span>{% endif %}
+                            <time>{{ t.date_display }}</time>
+                        </div>
+                        <h3 class="tl-title">{{ t.title }}</h3>
+                        {% if t.organization %}<p class="tl-org">{{ t.organization }}</p>{% endif %}
+                        {% if t.description %}
+                        <ul class="tl-desc">
+                            {% for line in t.description|split_lines %}<li>{{ line }}</li>{% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% if t.technologies %}
+                        <div class="chips">
+                            {% for tech in t.technologies|split_csv %}<span class="chip">{{ tech }}</span>{% endfor %}
+                        </div>
+                        {% endif %}
+                    </article>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+        {% else %}
+        <p class="empty-note">Timeline entries will appear here.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- WORK: Interactive two-column Project Bookshelf (35%) & Open Book (65%) -->
+<section class="section section--library" id="work">
+    <div class="container lib-container">
+        <header class="section-head section-head--center reveal">
+            <p class="eyebrow">Selected work</p>
+            <h2>Projects, bound like a book.</h2>
+            <p class="section-lede">Pick any volume from the wooden shelf to open its pages and explore the architecture, stack, and live links.</p>
+            <a href="{% url 'project_compare' %}" class="btn btn--ghost btn--small" style="margin-top:6px;">Compare projects ↗</a>
+        </header>
+
+        {% if featured_projects or more_projects %}
+        {% shelf_rows featured_projects more_projects 4 as rows %}
+        <div class="lib-layout reveal" data-library>
+            <!-- Subtle botanical & lavender decorative shapes -->
+            <div class="lib-deco lib-deco--tl" aria-hidden="true">
+                <svg viewBox="0 0 120 120" fill="none"><path d="M22 98C26 64 52 38 96 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M52 54C38 50 30 38 32 24C46 26 56 38 52 54Z" fill="currentColor" fill-opacity=".18"/><path d="M68 40C72 26 84 18 98 20C96 34 84 44 68 40Z" fill="currentColor" fill-opacity=".14"/><circle cx="28" cy="78" r="4" fill="currentColor" fill-opacity=".22"/></svg>
+            </div>
+            <div class="lib-deco lib-deco--br" aria-hidden="true">
+                <svg viewBox="0 0 120 120" fill="none"><path d="M98 22C94 56 68 82 24 98" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M68 66C82 70 90 82 88 96C74 94 64 82 68 66Z" fill="currentColor" fill-opacity=".16"/><circle cx="88" cy="42" r="5" fill="currentColor" fill-opacity=".2"/></svg>
             </div>
 
-            <div class="about-panels-grid">
-                <div class="focus-panel reveal-on-scroll">
-                    <div class="focus-panel-title">CURRENT FOCUS</div>
-                    <ul class="focus-list">
-                        <li class="focus-item">
-                            <span class="focus-num">01</span>
-                            <span class="focus-name">Generative AI</span>
-                            <span class="arrow">→</span>
-                        </li>
-                        <li class="focus-item">
-                            <span class="focus-num">02</span>
-                            <span class="focus-name">AI / Machine Learning</span>
-                            <span class="arrow">→</span>
-                        </li>
-                        <li class="focus-item">
-                            <span class="focus-num">03</span>
-                            <span class="focus-name">Full-Stack Development</span>
-                            <span class="arrow">→</span>
-                        </li>
-                        <li class="focus-item">
-                            <span class="focus-num">04</span>
-                            <span class="focus-name">QA Automation</span>
-                            <span class="arrow">→</span>
-                        </li>
-                    </ul>
+            <!-- LEFT SECTION: PROJECT BOOKSHELF (35% width on desktop) -->
+            <aside class="lib-shelf-panel" aria-label="Project bookshelf">
+                <div class="lib-shelf-head">
+                    <span class="lib-shelf-label">Library Shelf</span>
+                    {% with f=featured_projects|length m=more_projects|length %}
+                    <span class="lib-shelf-count">{{ f|add:m }} volume{{ f|add:m|pluralize }}</span>
+                    {% endwith %}
                 </div>
 
-                <div class="verified-panel reveal-on-scroll reveal-delay-1">
-                    {% if profile.is_verified %}
-                    <div class="verified-card">
-                        <div class="verified-card-header">
-                            <div class="verified-dot"></div>
-                            <div class="verified-label">PROFESSIONAL PROFILE</div>
+                <div class="lib-shelves">
+                    {% for row in rows %}
+                    <div class="lib-rack">
+                        <div class="lib-books">
+                            {% for n, p in row %}
+                            {% include 'partials/shelf_book.html' with p=p n=n %}
+                            {% endfor %}
                         </div>
-                        <div class="verified-name">{{ profile.name }}</div>
-                        <div class="verified-headline">{{ profile.headline }}</div>
-
-                        <div style="margin-top: 30px;">
-                            <div class="verified-cms" style="color: var(--accent); font-weight: 700; letter-spacing: 1px; font-size: 0.85rem; margin-bottom: 8px;">AVAILABLE FOR OPPORTUNITIES</div>
-                            <div class="verified-desc">AI/ML · Generative AI · Full-Stack Development · QA Automation</div>
-                        </div>
+                        <div class="lib-plank" aria-hidden="true"></div>
                     </div>
+                    {% endfor %}
+                </div>
+            </aside>
+
+            <!-- RIGHT SECTION: OPEN PROJECT BOOK (65% width on desktop) -->
+            <div class="lib-book-panel">
+                <div class="lib-book-stage" data-lib-stage tabindex="0" role="region" aria-roledescription="interactive book" aria-label="Project details book. Use Left and Right arrow keys to switch projects.">
+                    <div class="lib-book-cover-back" aria-hidden="true"></div>
+                    <div class="lib-spine-crease" aria-hidden="true"></div>
+                    <div class="lib-turn-leaf" data-lib-turn aria-hidden="true"></div>
+
+                    <div class="lib-spreads">
+                        {% for row in rows %}
+                            {% for n, p in row %}
+                                {% widthratio n|add:"-1" 1 2 as base %}
+                                {% include 'partials/library_spread.html' with p=p n=n pg_left=base|add:1 pg_right=base|add:2 %}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% with f=featured_projects|length m=more_projects|length %}
+                {% if f|add:m > 1 %}
+                <nav class="lib-controls" aria-label="Project book navigation">
+                    <button type="button" class="lib-nav-btn" data-lib-prev aria-label="Previous project">
+                        <span aria-hidden="true">←</span> Prev
+                    </button>
+
+                    <div class="lib-dots" role="group" aria-label="Project pages">
+                        {% for row in rows %}
+                            {% for n, p in row %}
+                            <button type="button"
+                                    class="lib-dot{% if n == 1 %} is-active{% endif %}"
+                                    data-lib-dot="{{ n|add:'-1' }}"
+                                    aria-label="Project {{ n|stringformat:'02d' }}: {{ p.title }}"
+                                    aria-current="{% if n == 1 %}true{% else %}false{% endif %}"></button>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" class="lib-nav-btn" data-lib-next aria-label="Next project">
+                        Next <span aria-hidden="true">→</span>
+                    </button>
+
+                    <p class="lib-status" data-lib-status aria-live="polite">
+                        Project 01 of {{ f|add:m|stringformat:"02d" }}
+                    </p>
+                </nav>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+        {% else %}
+        <p class="empty-note">Published projects will appear on the shelf once added.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section class="section" id="skills">
+    <div class="container">
+        <header class="section-head reveal">
+            <p class="eyebrow">Skills</p>
+            <h2>What I work with.</h2>
+        </header>
+        <div class="skills-grid">
+            {% for s in skills %}
+            <article class="skill-card reveal" style="--i: {{ forloop.counter0 }};">
+                <div class="skill-head">
+                    <span class="skill-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <h3>{{ s.title }}</h3>
+                </div>
+                <ul class="chips">
+                    {% for item in s.skills|split_csv %}
+                    <li class="chip" style="--c: {{ forloop.counter0 }};">{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section class="section" id="certifications">
+    <div class="container">
+        <header class="section-head reveal">
+            <p class="eyebrow">Certifications</p>
+            <h2>Credentials & courses.</h2>
+            <p class="section-lede">Badges marked “Verified” link to the issuer's credential.</p>
+        </header>
+
+        <div class="filters" role="group" aria-label="Filter certifications" data-filter-group="#cert-grid">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-btn" type="button" data-filter="software" aria-pressed="false">Software</button>
+            <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI</button>
+            <button class="filter-btn" type="button" data-filter="databases" aria-pressed="false">Databases</button>
+            <button class="filter-btn" type="button" data-filter="full-stack" aria-pressed="false">Full stack</button>
+        </div>
+
+        <div class="cert-grid" id="cert-grid">
+            {% for c in certifications %}
+            <article class="cert-card reveal" style="--i: {{ forloop.counter0|add:"0" }};"
+                data-category="{% if 'software' in c.name|lower or 'software' in c.category|default:''|lower or 'python' in c.name|lower %}software{% elif 'sql' in c.name|lower or 'database' in c.category|default:''|lower %}databases{% elif 'prompt' in c.name|lower or 'ai' in c.category|default:''|lower %}ai{% elif 'web' in c.name|lower or 'full stack' in c.category|default:''|lower %}full-stack{% else %}software{% endif %}">
+                <div class="cert-top">
+                    <div class="cert-mark">
+                        {% if c.cert_image %}
+                        <img src="{{ c.cert_image.url }}" alt="{{ c.organization }} logo" loading="lazy" decoding="async">
+                        {% else %}
+                        {{ c.organization|slice:":2"|upper }}
+                        {% endif %}
+                    </div>
+                    <span class="cert-year">{{ c.year }}</span>
+                </div>
+                <div>
+                    <h3>{{ c.name }}</h3>
+                    <p class="cert-org">{{ c.organization }}</p>
+                </div>
+                {% if c.category %}<p class="cert-cat">{{ c.category }}</p>{% endif %}
+                {% if c.description %}<p class="muted" style="font-size:.92rem;">{{ c.description }}</p>{% endif %}
+                <div class="cert-foot">
+                    {% if c.cert_url or c.cert_file %}
+                    <span class="cert-verified">✓ Verified</span>
+                    <a class="cert-link" href="{% if c.cert_url %}{{ c.cert_url }}{% else %}{{ c.cert_file.url }}{% endif %}" target="_blank" rel="noopener noreferrer">View credential ↗</a>
+                    {% else %}
+                    <span class="muted">Issued {{ c.year }}</span>
                     {% endif %}
                 </div>
-            </div>
-
-            <div class="domain-strip desktop-specialties reveal-on-scroll">
-                AI / ML &nbsp;&nbsp;·&nbsp;&nbsp; GENAI &nbsp;&nbsp;·&nbsp;&nbsp; AUTOMATION &nbsp;&nbsp;·&nbsp;&nbsp;
-                FULL STACK
-            </div>
-            <div class="domain-strip mobile-specialties reveal-on-scroll">
-                <div>AI / ML <span>·</span> GENAI <span>·</span> AUTOMATION</div>
-                <div>FULL STACK</div>
-            </div>
+            </article>
+            {% endfor %}
         </div>
-    </section>
+    </div>
+</section>
 
-    <section id="projects">
-        <div class="bg-layer">
-            <div class="bg-grid"></div>
-            <div class="bg-orb orb-3"></div>
-        </div>
-        <div class="container">
-            <span class="section-label"><span class="accent-line"></span>FEATURED PROJECTS</span>
-            <div style="margin-bottom: 2rem;">
-                <a href="{% url 'project_compare' %}" class="btn-secondary">Compare Projects ↗</a>
-            </div>
+<!-- CONTACT (original) -->
+<section id="contact" class="contact-section" style="padding: 100px 0;">
+    <div class="container" style="max-width: 900px;">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <span class="section-label" style="justify-content: center; margin: 0 auto 20px;"><span class="accent-line"></span>GET IN TOUCH</span>
+            <h2 style="font-size: 3rem; margin-bottom: 15px; letter-spacing: -1px;">Let's connect.</h2>
+            <p style="color: var(--ink-2); margin: 0 auto 35px; font-size: 1.15rem; max-width: 500px; line-height: 1.6;">
+                Have something worth building?<br>Choose how you'd like to connect.</p>
 
-            <div class="projects-grid" style="display: flex; flex-direction: column; gap: 4rem;">
-                {% for p in featured_projects %}
-                <article class="project-showcase {% if forloop.counter|divisibleby:2 %}reverse{% endif %}">
-                    <div class="project-info">
-                        <div class="project-index">
-                            0{{forloop.counter}} — {{p.category|upper}}
-                        </div>
-                        <h3 class="project-title" style="font-size: 2.5rem; margin-bottom: 20px;">{{p.title}}</h3>
-                        <p class="project-description">{{p.description}}</p>
-
-                        <div class="project-technologies">
-                            {% for tech in p.technologies|split_csv|slice:":5" %}
-                            <span class="technology-tag"
-                                style="display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 6px; background: var(--bg-hover); color: var(--text); border: 1px solid var(--border);">{{ tech }}</span>
-                            {% endfor %}
-                        </div>
-
-                        <div class="project-actions">
-                            <a href="{% url 'project_detail' p.id %}" class="btn-primary project-view-btn">View Project
-                                ↗</a>
-                            {% if p.live_url %}
-                            <a href="{{ p.live_url }}" target="_blank" rel="noopener noreferrer"
-                                class="btn-primary project-view-btn">Live Demo ↗</a>
-                            {% endif %}
-                            {% if p.github_url %}
-                            <a href="{{ p.github_url }}" target="_blank" rel="noopener noreferrer"
-                                class="btn-secondary">GitHub ↗</a>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="project-visual">
-                        {% if 'carrier' in p.title|lower %}
-                        <img src="{% static 'images/projects/Carrierguide.png' %}" alt="{{ p.title }} project preview" class="project-image" loading="lazy" decoding="async">
-                        {% elif 'newedu' in p.title|lower %}
-                        <img src="{% static 'images/projects/Newedu.png' %}" alt="{{ p.title }} project preview" class="project-image" loading="lazy" decoding="async">
-                        {% elif 'playwright' in p.title|lower %}
-                        <img src="{% static 'images/projects/playwright.png' %}" alt="{{ p.title }} project preview" class="project-image" loading="lazy" decoding="async">
-                        {% elif 'scriptoria' in p.title|lower %}
-                        <img src="{% static 'images/projects/Scriptoria.png' %}" alt="{{ p.title }} project preview" class="project-image" loading="lazy" decoding="async">
-                        {% elif 'sociopedia' in p.title|lower %}
-                        <img src="{% static 'images/projects/Sociopedia.png' %}" alt="{{ p.title }} project preview" class="project-image" loading="lazy" decoding="async">
-                        {% elif 'urbanverse' in p.title|lower or 'urban verse' in p.title|lower %}
-                        <img src="{% static 'images/projects/UrbanVerse.png' %}" alt="{{ p.title }} project preview" class="project-image" loading="lazy" decoding="async">
-                        {% elif p.project_image %}
-                        <img src="{{ p.project_image.url }}" alt="{{ p.title }} project preview" class="project-image"
-                            loading="lazy" decoding="async">
-                        {% else %}
-                        <div
-                            style="width: 100%; height: 100%; min-height: 420px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #adb5bd; font-weight: 600; letter-spacing: 2px;">
-                            <span style="font-size: 1.5rem; margin-bottom: 8px;">PROJECT</span>
-                            <span style="font-size: 1.5rem;">PREVIEW</span>
-                        </div>
-                        {% endif %}
-                    </div>
-                </article>
-                {% endfor %}
-            </div>
-
-            {% if more_projects %}
-            <div style="margin-top: 6rem;">
-                <span class="section-label"><span class="accent-line"></span>MORE PROJECTS</span>
-                <div
-                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
-                    {% for p in more_projects %}
-                    <div
-                        style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 24px; box-shadow: 0 4px 18px rgba(0,0,0,0.05); display: flex; flex-direction: column;">
-                        <div
-                            style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-bottom: 10px;">
-                            {{ p.category }}</div>
-                        <h4 style="font-size: 1.4rem; color: #111827; margin-bottom: 10px;">{{ p.title }}</h4>
-                        <p
-                            style="color: #4B5563; line-height: 1.6; font-size: 0.95rem; margin-bottom: 20px; flex-grow: 1;">
-                            {{ p.description|truncatewords:20 }}</p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
-                            {% for tech in p.technologies|split_csv|slice:":3" %}
-                            <span
-                                style="font-size: 0.75rem; padding: 4px 10px; background: #F3F4F6; color: #374151; border-radius: 999px;">{{ tech }}</span>
-                            {% endfor %}
-                        </div>
-                        <div>
-                            <a href="{% url 'project_detail' p.id %}"
-                                style="color: var(--accent); font-weight: 600; font-size: 0.9rem; text-decoration: none;">View
-                                Details →</a>
-                        </div>
-                    </div>
-                    {% endfor %}
+            {% if messages %}
+            <div class="messages" style="margin-bottom: 20px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                {% for message in messages %}
+                <div class="contact-message-banner {% if message.tags == 'success' %}msg-success{% else %}msg-error{% endif %}"
+                    style="padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                    {{ message }}
                 </div>
+                {% endfor %}
             </div>
             {% endif %}
-        </div>
-    </section>
 
-    <section id="skills" class="skills-section">
-        <div class="bg-layer">
-            <div class="bg-ring ring-2"></div>
-            <div class="bg-orb orb-4"></div>
-        </div>
-        <div class="container">
-            <div class="skills-bg-decoration"></div>
-            <div class="skills-header">
-                <span class="section-label"><span class="accent-line"></span>CAPABILITIES</span>
-                <h2 class="skills-heading">What I work with.</h2>
-            </div>
+            <form method="post" action="{% url 'home' %}#contact"
+                style="max-width: 600px; margin: 0 auto 40px; text-align: left; background: rgba(255,255,255,.82); padding: 40px; border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow-1);">
+                {% csrf_token %}
+                <input type="hidden" name="contact_form" value="1">
 
-            <div class="capabilities-grid">
-                {% for s in skills %}
-                {% with title_lower=s.title|lower %}
-                <div
-                    class="capability-card {% if 'ai' in title_lower or 'genai' in title_lower %}theme-ai{% elif 'data' in title_lower or 'science' in title_lower or 'librar' in title_lower or 'analytics' in title_lower %}theme-ds{% elif 'programming' in title_lower or 'code' in title_lower or 'coding' in title_lower %}theme-prog{% elif 'full stack' in title_lower or 'fullstack' in title_lower or 'web' in title_lower or 'frontend' in title_lower or 'backend' in title_lower %}theme-fs{% elif 'qa' in title_lower or 'automation' in title_lower or 'testing' in title_lower or 'test' in title_lower %}theme-qa{% elif 'database' in title_lower or 'sql' in title_lower or 'db' in title_lower %}theme-db{% elif 'tool' in title_lower or 'devops' in title_lower or 'cloud' in title_lower or 'git' in title_lower %}theme-tools{% else %}theme-ds{% endif %}">
-                    <div class="capability-header">
-                        <div class="capability-logo skill-category-icon">
-                            {% if "ai" in title_lower or "genai" in title_lower %}
-                            <img src="{% static 'images/skills/scikitlearn-original.svg' %}"
-                                alt="AI and Machine Learning">
-                            {% elif "data" in title_lower or "science" in title_lower or "librar" in title_lower or "analytics" in title_lower %}
-                            <img src="{% static 'images/skills/devicon-original.svg' %}" alt="Data Science & Libraries">
-                            {% elif "programming" in title_lower or "code" in title_lower %}
-                            <img src="{% static 'images/skills/python-original.svg' %}" alt="Programming">
-                            {% elif "full stack" in title_lower or "fullstack" in title_lower or "web" in title_lower %}
-                            <img src="{% static 'images/skills/html5-original.svg' %}" alt="Full Stack Development">
-                            {% elif "qa" in title_lower or "automation" in title_lower or "testing" in title_lower %}
-                            <img src="{% static 'images/skills/playwright-original.svg' %}" alt="QA Automation">
-                            {% elif "database" in title_lower or "sql" in title_lower or "db" in title_lower %}
-                            <img src="{% static 'images/skills/mysql-original.svg' %}" alt="Databases">
-                            {% elif "tool" in title_lower or "devops" in title_lower or "cloud" in title_lower or "git" in title_lower %}
-                            <img src="{% static 'images/skills/git-original.svg' %}" alt="Development Tools">
-                            {% else %}
-                            <img src="{% static 'images/skills/devicon-original.svg' %}" alt="Technology">
-                            {% endif %}
-                        </div>
-                        <div class="capability-accent"></div>
-                        <h3 class="capability-title">{{s.title}}</h3>
-                    </div>
-                    <div class="skill-list skill-tags" data-skills="{{s.skills}}"></div>
+                <!-- Honeypot -->
+                <div style="display: none;">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
                 </div>
-                {% endwith %}
-                {% endfor %}
-            </div>
-        </div>
-    </section>
 
-
-    <section id="career-timeline" class="timeline-section" style="padding: 100px 0; background: var(--bg-alt);">
-        <div class="container timeline-container">
-            <span class="section-label" style="text-align: center; display: block; margin: 0 auto 20px;"><span
-                    class="accent-line"></span>CAREER JOURNEY</span>
-            <p
-                style="text-align: center; color: var(--text-secondary); max-width: 600px; margin: 0 auto 60px; font-size: 1.2rem; line-height: 1.6;">
-                Building experience through learning, experimentation, and creation.</p>
-
-            <div class="true-timeline">
-                {% for t in career_timeline %}
-                <div class="true-timeline-item {% cycle 'left' 'right' %}">
-                    <div class="true-timeline-dot"></div>
-                    <div class="true-timeline-card">
-                        {% if t.category %}
-                        <div
-                            style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 20px;">
-                            EXPERIENCE
-                        </div>
-                        {% endif %}
-
-                        <h3 class="timeline-title"
-                            style="margin-bottom: 10px; font-size: 1.4rem; color: #111827; font-weight: 700;">{{ t.title }}</h3>
-
-                        {% if t.organization %}
-                        <div class="timeline-organization"
-                            style="font-size: 1.05rem; font-weight: 500; color: #374151; margin-bottom: 10px;">
-                            {{ t.organization }}
-                        </div>
-                        {% endif %}
-
-                        <div style="font-size: 0.95rem; font-weight: 500; color: #6B7280; margin-bottom: 22px;">
-                            {{ t.date_display }}
-                        </div>
-
-                        {% if t.description %}
-                        {% with lines=t.description|split_lines %}
-                        <div class="timeline-description" style="margin-bottom: 20px; color: #4B5563; font-size: 1rem;">
-                            {% if lines|length == 1 %}
-                            <p style="margin: 0; line-height: 1.6;">{{ lines.0 }}</p>
-                            {% else %}
-                            <ul class="timeline-points" style="margin: 0; padding-left: 20px;">
-                                {% for line in lines %}
-                                <li style="margin-bottom: 8px; line-height: 1.6;">{{ line }}</li>
-                                {% endfor %}
-                            </ul>
-                            {% endif %}
-                        </div>
-                        {% endwith %}
-                        {% endif %}
-
-                        {% if t.technologies %}
-                        <div style="margin-top: 15px;">
-                            <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #6B7280; margin-bottom: 8px; letter-spacing: 0.5px;">TECHNOLOGIES</div>
-                            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                                {% for tech in t.technologies|split_csv %}
-                                <span style="font-size: 0.75rem; font-weight: 500; padding: 4px 10px; background: #F3F4F6; color: #374151; border-radius: 6px; border: 1px solid #E5E7EB;">{{ tech }}</span>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-                    </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="id_name" style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Name *</label>
+                    <input type="text" id="id_name" name="name" required
+                        style="width: 100%; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-family: inherit; font-size: 1rem;">
                 </div>
-                {% empty %}
-                <div
-                    style="text-align: center; padding: 40px; color: #6B7280; font-size: 1.1rem; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,0.05);">
-                    No timeline entries available yet.
+
+                <div style="margin-bottom: 20px;">
+                    <label for="id_email" style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Email *</label>
+                    <input type="email" id="id_email" name="email" required
+                        style="width: 100%; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-family: inherit; font-size: 1rem;">
                 </div>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
 
-    <section id="certifications">
-        <div class="bg-layer">
-            <div class="bg-pattern-dots"></div>
-        </div>
-        <div class="container">
-            <div class="cert-section-header" style="margin-bottom: 2rem;">
-                <h2 style="font-size: 2.5rem; margin-bottom: 12px; color: var(--text-dark); font-weight: 700;">
-                    Certifications</h2>
-                <p style="font-size: 1.1rem; color: var(--text-secondary); max-width: 600px;">Verified certifications
-                    and credentials across software development, AI, databases, and full-stack technologies.</p>
-            </div>
-
-            <div class="cert-filters">
-                <button class="cert-filter-btn active" data-filter="all">ALL</button>
-                <button class="cert-filter-btn" data-filter="software">SOFTWARE</button>
-                <button class="cert-filter-btn" data-filter="ai">AI</button>
-                <button class="cert-filter-btn" data-filter="databases">DATABASES</button>
-                <button class="cert-filter-btn" data-filter="full-stack">FULL STACK</button>
-            </div>
-
-            <div class="cert-grid">
-                {% for c in certifications %}
-                <div class="certification-card cert-item"
-                    data-category="{% if 'software' in c.name|lower or 'software' in c.category|default:''|lower or 'python' in c.name|lower %}software{% elif 'sql' in c.name|lower or 'database' in c.category|default:''|lower %}databases{% elif 'prompt' in c.name|lower or 'ai' in c.category|default:''|lower %}ai{% elif 'web' in c.name|lower or 'full stack' in c.category|default:''|lower %}full-stack{% else %}software{% endif %}">
-                    <div class="cert-header">
-                        <div class="certificate-logo">
-                            {% if c.cert_image %}
-                            <img src="{{ c.cert_image.url }}" alt="{{c.organization}} Logo" loading="lazy"
-                                decoding="async">
-                            {% elif 'HackerRank' in c.organization %}
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/4/40/HackerRank_Icon-1000px.png"
-                                alt="HackerRank" loading="lazy" decoding="async">
-                            {% elif 'Udemy' in c.organization %}
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Udemy_logo.svg" alt="Udemy"
-                                loading="lazy" decoding="async">
-                            {% elif 'Adobe' in c.organization %}
-                            <img src="https://www.vectorlogo.zone/logos/adobe/adobe-icon.svg" alt="Adobe" loading="lazy"
-                                decoding="async">
-                            {% elif 'Aajhub' in c.organization %}
-                            AJ HUB
-                            {% else %}
-                            {{c.organization|slice:":2"|upper}}
-                            {% endif %}
-                        </div>
-                        <div class="cert-year">{{c.year}}</div>
-                    </div>
-
-                    <h3 class="certificate-title">{{c.name}}</h3>
-                    <div class="cert-org">{{c.organization}}</div>
-
-                    <div class="certificate-category">
-                        {% if c.category %}{{c.category}}{% elif 'Software' in c.name or 'Python' in c.name %}Software /
-                        Programming{% elif 'SQL' in c.name %}Databases{% elif 'Prompt' in c.name %}AI / Prompt
-                        Engineering{% elif 'Web' in c.name %}Full Stack Development{% else %}General{% endif %}
-                    </div>
-
-                    <div style="flex-grow: 1;"></div>
-
-                    <hr class="cert-divider">
-
-                    <div class="cert-footer">
-                        <div class="cert-verified">✓ Verified</div>
-
-                        {% if c.cert_url %}
-                        <a href="{{c.cert_url}}" target="_blank" rel="noopener noreferrer" class="cert-action">View
-                            Certificate →</a>
-                        {% elif c.cert_file %}
-                        <a href="{{c.cert_file.url}}" target="_blank" rel="noopener noreferrer" class="cert-action">View
-                            Certificate →</a>
-                        {% endif %}
-                    </div>
+                <div style="margin-bottom: 20px;">
+                    <label for="id_subject" style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Subject *</label>
+                    <input type="text" id="id_subject" name="subject" required
+                        style="width: 100%; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-family: inherit; font-size: 1rem;">
                 </div>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const filterBtns = document.querySelectorAll('.cert-filter-btn');
-            const certItems = document.querySelectorAll('.cert-item');
-            let filterTimeout;
-
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    const filterValue = btn.getAttribute('data-filter');
-                    
-                    if (filterTimeout) clearTimeout(filterTimeout);
-
-                    // Step 1: Fade out the items that don't match
-                    certItems.forEach(item => {
-                        item.style.transition = 'all 0.2s ease';
-                        if (filterValue !== 'all' && item.getAttribute('data-category') !== filterValue) {
-                            item.style.opacity = '0';
-                            item.style.transform = 'scale(0.95)';
-                        }
-                    });
-
-                    // Step 2: Wait for fade out, then rearrange layout and fade in the matches
-                    filterTimeout = setTimeout(() => {
-                        certItems.forEach(item => {
-                            if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
-                                item.style.display = 'flex';
-                                // Tiny delay to let the browser apply display: flex before animating opacity
-                                setTimeout(() => {
-                                    item.style.opacity = '1';
-                                    item.style.transform = 'scale(1)';
-                                }, 30);
-                            } else {
-                                item.style.display = 'none';
-                            }
-                        });
-                    }, 200); // 200ms matches the fade out transition time
-                });
-            });
-        });
-    </script>
-
-    <section id="contact" class="contact-section" style="padding: 100px 0;">
-        <div class="container" style="max-width: 900px;">
-            <div style="text-align: center; margin-bottom: 60px;">
-                <span class="section-label" style="justify-content: center; margin: 0 auto 20px;"><span
-                        class="accent-line"></span>GET IN TOUCH</span>
-                <h2 style="font-size: 3rem; margin-bottom: 15px; letter-spacing: -1px;">Let's connect.</h2>
-                <p
-                    style="color: var(--text-secondary); margin: 0 auto 35px; font-size: 1.15rem; max-width: 500px; line-height: 1.6;">
-                    Have something worth building?<br>Choose how you'd like to connect.</p>
-
-                {% if messages %}
-                <div class="messages"
-                    style="margin-bottom: 20px; max-width: 600px; margin-left: auto; margin-right: auto;">
-                    {% for message in messages %}
-                    <div class="contact-message-banner {% if message.tags == 'success' %}msg-success{% else %}msg-error{% endif %}"
-                        style="padding: 15px; border-radius: 8px; margin-bottom: 10px;">
-                        {{ message }}
-                    </div>
-                    {% endfor %}
+                <div style="margin-bottom: 30px;">
+                    <label for="id_message" style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Message *</label>
+                    <textarea id="id_message" name="message" required rows="5"
+                        style="width: 100%; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-family: inherit; font-size: 1rem; resize: vertical;"></textarea>
                 </div>
+
+                <button type="submit" class="btn btn--primary"
+                    style="width: 100%; display: flex; justify-content: center; align-items: center; padding: 16px; font-size: 1.05rem;">Send Message</button>
+            </form>
+
+            <p style="color: var(--ink-2); margin-bottom: 15px; font-size: 0.95rem;">Have an opportunity or want to connect?</p>
+            <a href="mailto:{{profile.email}}" class="btn-secondary"
+                style="display: inline-flex; align-items: center; justify-content: center;">Send me an email &nbsp;→</a>
+        </div>
+
+        <div class="network-container">
+            <div class="network-line">
+                <div class="network-center-dot"></div>
+            </div>
+
+            <div class="network-channels">
+                <!-- Email -->
+                <a href="mailto:{{profile.email}}" class="network-channel">
+                    <div class="channel-dot"></div>
+                    <h4 class="channel-label">EMAIL</h4>
+                    <div class="channel-info">
+                        <span class="channel-hover-text">Let's start a conversation.</span>
+                        <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">{{profile.email}} <span class="arrow">↗</span></span>
+                    </div>
+                    <div class="channel-default">Email me ↗</div>
+                </a>
+
+                {% if profile.linkedin %}
+                <!-- LinkedIn -->
+                <a href="{{profile.linkedin}}" target="_blank" rel="noopener noreferrer" class="network-channel">
+                    <div class="channel-dot"></div>
+                    <h4 class="channel-label">LINKEDIN</h4>
+                    <div class="channel-info">
+                        <span class="channel-hover-text">Connect professionally.</span>
+                        <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">Profile <span class="arrow">↗</span></span>
+                    </div>
+                    <div class="channel-default">Connect professionally ↗</div>
+                </a>
                 {% endif %}
 
-                <form method="post" action="{% url 'home' %}#contact"
-                    style="max-width: 600px; margin: 0 auto 40px; text-align: left; background: var(--bg-hover); padding: 40px; border-radius: 16px; border: 1px solid var(--border);">
-                    {% csrf_token %}
-                    <input type="hidden" name="contact_form" value="1">
-
-                    <!-- Honeypot -->
-                    <div style="display: none;">
-                        <input type="text" name="website" tabindex="-1" autocomplete="off">
+                {% if profile.github %}
+                <!-- GitHub -->
+                <a href="{{profile.github}}" target="_blank" rel="noopener noreferrer" class="network-channel">
+                    <div class="channel-dot"></div>
+                    <h4 class="channel-label">GITHUB</h4>
+                    <div class="channel-info">
+                        <span class="channel-hover-text">Explore my work.</span>
+                        <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">{{profile.github|slice:"19:"}} <span class="arrow">↗</span></span>
                     </div>
+                    <div class="channel-default">Explore my work ↗</div>
+                </a>
+                {% endif %}
 
-                    <div style="margin-bottom: 20px;">
-                        <label for="id_name"
-                            style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Name
-                            *</label>
-                        <input type="text" id="id_name" name="name" required
-                            style="width: 100%; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 1rem;">
+                <!-- Resume -->
+                <a href="{% url 'resume_public_center' %}" class="network-channel">
+                    <div class="channel-dot"></div>
+                    <h4 class="channel-label">RESUME</h4>
+                    <div class="channel-info">
+                        <span class="channel-hover-text">View my resume.</span>
+                        <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">Resume Center <span class="arrow">↗</span></span>
                     </div>
-
-                    <div style="margin-bottom: 20px;">
-                        <label for="id_email"
-                            style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Email
-                            *</label>
-                        <input type="email" id="id_email" name="email" required
-                            style="width: 100%; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 1rem;">
-                    </div>
-
-                    <div style="margin-bottom: 20px;">
-                        <label for="id_subject"
-                            style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Subject
-                            *</label>
-                        <input type="text" id="id_subject" name="subject" required
-                            style="width: 100%; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 1rem;">
-                    </div>
-
-                    <div style="margin-bottom: 30px;">
-                        <label for="id_message"
-                            style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;">Message
-                            *</label>
-                        <textarea id="id_message" name="message" required rows="5"
-                            style="width: 100%; padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 1rem; resize: vertical;"></textarea>
-                    </div>
-
-                    <button type="submit" class="btn-primary project-view-btn"
-                        style="width: 100%; display: flex; justify-content: center; align-items: center; padding: 16px; font-size: 1.05rem;">Send
-                        Message</button>
-                </form>
-
-                <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 0.95rem;">Have an opportunity or want to connect?</p>
-                <a href="mailto:{{profile.email}}" class="btn-secondary"
-                    style="display: inline-flex; align-items: center; justify-content: center;">Send me an email
-                    &nbsp;→</a>
-            </div>
-
-            <div class="network-container">
-                <div class="network-line">
-                    <div class="network-center-dot"></div>
-                </div>
-
-                <div class="network-channels">
-                    <!-- Email -->
-                    <a href="mailto:{{profile.email}}" class="network-channel">
-                        <div class="channel-dot"></div>
-                        <h4 class="channel-label">EMAIL</h4>
-                        <div class="channel-info">
-                            <span class="channel-hover-text">Let's start a conversation.</span>
-                            <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">{{profile.email}} <span class="arrow">↗</span></span>
-                        </div>
-                        <div class="channel-default">Email me ↗</div>
-                    </a>
-
-                    {% if profile.linkedin %}
-                    <!-- LinkedIn -->
-                    <a href="{{profile.linkedin}}" target="_blank" rel="noopener noreferrer" class="network-channel">
-                        <div class="channel-dot"></div>
-                        <h4 class="channel-label">LINKEDIN</h4>
-                        <div class="channel-info">
-                            <span class="channel-hover-text">Connect professionally.</span>
-                            <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">Profile <span class="arrow">↗</span></span>
-                        </div>
-                        <div class="channel-default">Connect professionally ↗</div>
-                    </a>
-                    {% endif %}
-
-                    {% if profile.github %}
-                    <!-- GitHub -->
-                    <a href="{{profile.github}}" target="_blank" rel="noopener noreferrer" class="network-channel">
-                        <div class="channel-dot"></div>
-                        <h4 class="channel-label">GITHUB</h4>
-                        <div class="channel-info">
-                            <span class="channel-hover-text">Explore my work.</span>
-                            <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">{{profile.github|slice:"19:"}} <span class="arrow">↗</span></span>
-                        </div>
-                        <div class="channel-default">Explore my work ↗</div>
-                    </a>
-                    {% endif %}
-
-                    <!-- Resume -->
-                    <a href="{% url 'resume_public_center' %}" class="network-channel">
-                        <div class="channel-dot"></div>
-                        <h4 class="channel-label">RESUME</h4>
-                        <div class="channel-info">
-                            <span class="channel-hover-text">View my resume.</span>
-                            <span class="channel-value" style="display: inline-flex; align-items: center; gap: 4px;">Resume Center <span class="arrow">↗</span></span>
-                        </div>
-                        <div class="channel-default">View my resume ↗</div>
-                    </a>
-                </div>
-            </div>
-
-            {% if profile.status %}
-            <div class="availability-status">
-                <span class="status-dot"></span> Open to interesting opportunities
-            </div>
-            {% endif %}
-
-            <div class="contact-footer-signature">
-                Built by Ganesh · Powered by curiosity · Open to interesting problems.
+                    <div class="channel-default">View my resume ↗</div>
+                </a>
             </div>
         </div>
-    </section>
-</main>
+
+        {% if profile.status %}
+        <div class="availability-status">
+            <span class="status-dot"></span> Open to interesting opportunities
+        </div>
+        {% endif %}
+
+        <div class="contact-footer-signature">
+            Built by Ganesh · Powered by curiosity · Open to interesting problems.
+        </div>
+    </div>
+</section>
+
 {% endblock %}

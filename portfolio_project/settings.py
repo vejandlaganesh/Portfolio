@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 import mimetypes
 
@@ -24,7 +25,7 @@ DEBUG = os.environ.get("DEBUG", "False" if os.environ.get("RENDER") else "True")
 # SECURITY WARNING: set a real SECRET_KEY env var in production. The
 # fallback below is fine for local development only.
 # Accept either name: DJANGO_SECRET_KEY (what this project always read) or
-# SECRET_KEY (what QA_REPORT.md told you to set on Render).
+# SECRET_KEY (also accepted, for compatibility with older deploy notes).
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or os.environ.get("SECRET_KEY") or "portfolio-dev"
 
 if not DEBUG and SECRET_KEY == "portfolio-dev":
@@ -66,7 +67,31 @@ TEMPLATES = [
         },
     },
 ]
-WSGI_APPLICATION='portfolio_project.wsgi.application';DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':Path(os.environ.get('SQLITE_PATH', BASE_DIR/'db.sqlite3'))}}
+WSGI_APPLICATION='portfolio_project.wsgi.application'
+
+try:
+    import MySQLdb  # noqa: F401
+except ImportError:
+    try:
+        import pymysql
+        pymysql.install_as_MySQLdb()
+    except ImportError:
+        pass
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.environ.get('DB_NAME', 'portfolio_db'),
+        'USER': os.environ.get('DB_USER', 'root'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
+    }
+}
 LANGUAGE_CODE='en-us';TIME_ZONE='Asia/Kolkata';USE_I18N=True;USE_TZ=True
 STATIC_URL='/static/'
 STATICFILES_DIRS=[BASE_DIR/'static']
@@ -85,7 +110,10 @@ DEFAULT_AUTO_FIELD='django.db.models.BigAutoField'
 # SECURITY WARNING: change this via the PORTFOLIO_ADMIN_CODE env var before
 # deploying - anyone who knows this code can reach /portfolio-admin/<code>/.
 # The 'dundi' fallback below is a placeholder for local dev only.
-PORTFOLIO_ADMIN_CODE=os.environ.get('PORTFOLIO_ADMIN_CODE', 'dundi')
+PORTFOLIO_ADMIN_CODE = os.environ.get('PORTFOLIO_ADMIN_CODE', 'dundi')
+if not DEBUG and PORTFOLIO_ADMIN_CODE == 'dundi':
+    # 'dundi' is the public placeholder from the original repo; never ship it.
+    raise RuntimeError("Set PORTFOLIO_ADMIN_CODE to a private value in production.")
 
 MEDIA_URL = '/media/'
 # On hosts with an ephemeral disk (e.g. Render free tier) uploads and the SQLite file are
@@ -149,3 +177,32 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
     DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'webmaster@localhost')
     CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'contact@localhost')
+
+# ---------------------------------------------------------------------------
+# Local development with `manage.py runserver`
+# runserver only speaks plain HTTP. Production HTTPS settings (SSL redirect,
+# secure cookies, HSTS, a production ALLOWED_HOSTS list) often come from .env on
+# the live site. Applied locally they redirect http://127.0.0.1:8000 to https://
+# and the browser's TLS handshake then breaks the dev server. This block applies
+# ONLY when the command is `runserver`; gunicorn/production never reaches it.
+# ---------------------------------------------------------------------------
+if 'runserver' in sys.argv:
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+    SECURE_HSTS_SECONDS = 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SECURE_PROXY_SSL_HEADER = None
+    STORAGES = {
+        **STORAGES,
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+    WHITENOISE_USE_FINDERS = True
+    WHITENOISE_AUTOREFRESH = True
+    for _host in ('localhost', '127.0.0.1', '[::1]'):
+        if _host not in ALLOWED_HOSTS and '*' not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host)
+    for _origin in ('http://localhost:8000', 'http://127.0.0.1:8000'):
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)

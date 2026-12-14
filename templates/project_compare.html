@@ -1,103 +1,117 @@
 {% extends 'base.html' %}
-{% block navbar %}{% endblock %}
-{% block footer %}{% endblock %}
+{% load admin_tags %}
+
+{% block title %}Compare projects — {{ profile.name|default:"Ganesh Sharma" }}{% endblock %}
+{% block meta_description %}Compare projects side by side: category, stack, and links.{% endblock %}
+
 {% block content %}
-<main id="project-compare" style="padding-top: 40px;">
-    <div class="container">
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <a href="{% url 'home' %}#projects" class="btn-secondary" style="display: inline-flex; align-items: center; justify-content: center;">← Back to Projects</a>
-        </div>
-        <div class="cert-section-header">
-            <span class="section-label"><span class="accent-line"></span>PROJECT COMPARISON</span>
-            <h2>Compare Projects.</h2>
-            <p class="cert-subtitle">Select projects to compare their features and architecture side-by-side.</p>
+<section class="section page-top section--library compare-section">
+    <div class="container lib-container">
+        <div class="compare-top-bar reveal">
+            <a class="back-link" href="{% url 'home' %}#work">← Back to Library</a>
         </div>
 
-        <form method="get" action="{% url 'project_compare' %}" style="margin-bottom: 3rem; background: var(--bg-card); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
-            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px;">
-                {% for p in all_projects %}
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px; {% if p in projects %}background: rgba(111, 66, 193, 0.1); border-color: var(--accent);{% endif %}">
-                    <input type="checkbox" name="projects" value="{{ p.id }}" {% if p in projects %}checked{% endif %} style="width: auto;">
-                    {{ p.title }}
-                </label>
-                {% endfor %}
+        <header class="section-head section-head--center reveal">
+            <p class="eyebrow">Compare</p>
+            <h1 class="compare-title">Compare projects side by side.</h1>
+            <p class="section-lede">Select two or more volumes to compare their architecture, technology stack, and live links.</p>
+        </header>
+
+        <div class="compare-shell reveal">
+            <form method="get" action="{% url 'project_compare' %}" class="compare-form">
+                <div class="pick-grid">
+                    {% for p in all_projects %}
+                    <label class="pick">
+                        <input type="checkbox" name="projects" value="{{ p.id }}"
+                            {% for sel in projects %}{% if sel.id == p.id %}checked{% endif %}{% endfor %}>
+                        <span class="pick-body">
+                            <strong>{{ p.title }}</strong>
+                            <small>{{ p.category }}</small>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <div class="compare-submit-row">
+                    <button class="lib-btn lib-btn--primary compare-submit" type="submit">Compare selected <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+
+            {% if projects %}
+            <div class="compare-table-wrap">
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="compare-attr-head">Attribute</span></th>
+                            {% for p in projects %}
+                            <th scope="col">
+                                <div class="compare-proj-head">
+                                    {% with cover=p|project_cover %}
+                                    {% if cover %}
+                                    <img class="compare-thumb" src="{{ cover }}" alt="{{ p.title }} preview" loading="lazy" decoding="async">
+                                    {% endif %}
+                                    {% endwith %}
+                                    <span>{{ p.title }}</span>
+                                </div>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Category</th>
+                            {% for p in projects %}<td><span class="compare-cat-pill">{{ p.category }}</span></td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th scope="row">Summary</th>
+                            {% for p in projects %}<td class="compare-summary">{{ p.description }}</td>{% endfor %}
+                        </tr>
+                        <tr>
+                            <th scope="row">Stack</th>
+                            {% for p in projects %}
+                            <td>
+                                <ul class="lib-badges">
+                                    {% for tech in p.technologies|split_csv %}<li class="lib-badge">{{ tech }}</li>{% endfor %}
+                                </ul>
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        <tr>
+                            <th scope="row">Details</th>
+                            {% for p in projects %}
+                            <td><a class="lib-btn lib-btn--primary" href="{% url 'project_detail' p.id %}">Case study <span aria-hidden="true">→</span></a></td>
+                            {% endfor %}
+                        </tr>
+                        <tr>
+                            <th scope="row">Live</th>
+                            {% for p in projects %}
+                            <td>
+                                {% if p.live_url %}
+                                <a class="lib-btn lib-btn--secondary" href="{{ p.live_url }}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                                {% else %}
+                                <span class="lib-btn lib-btn--disabled" aria-disabled="true">Not live</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        <tr>
+                            <th scope="row">Code</th>
+                            {% for p in projects %}
+                            <td>
+                                {% if p.github_url %}
+                                <a class="lib-btn lib-btn--ghost" href="{{ p.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                                {% else %}
+                                <span class="lib-btn lib-btn--disabled" aria-disabled="true">Private</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-            <button type="submit" class="btn-primary">Compare Selected</button>
-        </form>
-
-        {% if projects %}
-        <div style="overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;">
-            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
-                <thead>
-                    <tr style="border-bottom: 1px solid var(--border); background: var(--bg-hover);">
-                        <th style="padding: 20px; text-align: left; width: 200px;">Feature</th>
-                        {% for p in projects %}
-                        <th style="padding: 20px; text-align: left;">
-                            <h3 style="margin:0;">{{ p.title }}</h3>
-                            <small style="color: var(--text-light);">{{ p.category }}</small>
-                            <br>
-                            <a href="{% url 'project_detail' p.id %}" style="font-size: 0.9rem; color: var(--accent);">View Project ↗</a>
-                        </th>
-                        {% endfor %}
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 15px 20px; font-weight: bold;">GenAI</td>
-                        {% for p in projects %}
-                        <td style="padding: 15px 20px; color: {% if 'GenAI' in p.technologies or 'Generative AI' in p.category %}var(--accent){% else %}var(--text-light){% endif %}">
-                            {% if 'GenAI' in p.technologies or 'Generative AI' in p.category %}✓{% else %}-{% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 15px 20px; font-weight: bold;">Python / Django</td>
-                        {% for p in projects %}
-                        <td style="padding: 15px 20px; color: {% if 'Python' in p.technologies or 'Django' in p.technologies %}var(--accent){% else %}var(--text-light){% endif %}">
-                            {% if 'Python' in p.technologies or 'Django' in p.technologies %}✓{% else %}-{% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 15px 20px; font-weight: bold;">React / Node.js</td>
-                        {% for p in projects %}
-                        <td style="padding: 15px 20px; color: {% if 'React' in p.technologies or 'Node.js' in p.technologies %}var(--accent){% else %}var(--text-light){% endif %}">
-                            {% if 'React' in p.technologies or 'Node.js' in p.technologies %}✓{% else %}-{% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 15px 20px; font-weight: bold;">Database</td>
-                        {% for p in projects %}
-                        <td style="padding: 15px 20px; color: {% if 'SQL' in p.technologies or 'Firebase' in p.technologies or 'Database' in p.category %}var(--accent){% else %}var(--text-light){% endif %}">
-                            {% if 'SQL' in p.technologies or 'Firebase' in p.technologies or 'Database' in p.category %}✓{% else %}-{% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 15px 20px; font-weight: bold;">Automation</td>
-                        {% for p in projects %}
-                        <td style="padding: 15px 20px; color: {% if 'Automation' in p.technologies or 'Playwright' in p.technologies %}var(--accent){% else %}var(--text-light){% endif %}">
-                            {% if 'Automation' in p.technologies or 'Playwright' in p.technologies %}✓{% else %}-{% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    <tr style="border-bottom: 1px solid var(--border);">
-                        <td style="padding: 15px 20px; font-weight: bold;">Live Demo</td>
-                        {% for p in projects %}
-                        <td style="padding: 15px 20px; color: {% if p.live_url %}var(--accent){% else %}var(--text-light){% endif %}">
-                            {% if p.live_url %}✓{% else %}-{% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-
-                </tbody>
-            </table>
+            {% else %}
+            <p class="empty-note">Select at least two projects above to compare them.</p>
+            {% endif %}
         </div>
-        {% elif request.GET.projects %}
-        <p>Please select at least one project to compare.</p>
-        {% endif %}
-
     </div>
-</main>
+</section>
 {% endblock %}

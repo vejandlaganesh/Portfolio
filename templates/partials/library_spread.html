@@ -1,0 +1,97 @@
+{% load admin_tags %}
+{# One open-book two-page spread for a project. Expects: p, n (1-based index), pg_left, pg_right #}
+<article class="lib-spread{% if n == 1 %} is-active{% endif %}"
+         data-lib-spread="{{ n|add:'-1' }}"
+         data-project-title="{{ p.title }}"
+         {% if n != 1 %}hidden{% endif %}>
+
+    <!-- LEFT PAGE: Preview screenshot, tech stack, badges, category, highlights -->
+    <div class="lib-page lib-page--left">
+        <div class="lib-page-top">
+            <span class="lib-page-kicker">{{ p.category }}</span>
+        </div>
+
+        <figure class="lib-preview">
+            {% with cover=p|project_cover %}
+            {% if cover %}
+            <img src="{{ cover }}" alt="{{ p.title }} preview screenshot" loading="{% if n == 1 %}eager{% else %}lazy{% endif %}" decoding="async" data-lib-img>
+            <div class="lib-preview-fallback" aria-hidden="true" hidden><span>{{ p.title|slice:":1" }}</span></div>
+            {% else %}
+            <div class="lib-preview-fallback" aria-hidden="true"><span>{{ p.title|slice:":1" }}</span></div>
+            {% endif %}
+            {% endwith %}
+            <span class="lib-preview-sheen" aria-hidden="true"></span>
+        </figure>
+
+        <div class="lib-tech">
+            <h4 class="lib-kicker">Technology Stack</h4>
+            <ul class="lib-badges">
+                {% for tech in p.technologies|split_csv|slice:":10" %}
+                <li class="lib-badge">{{ tech }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if p.results_impact %}
+        <div class="lib-highlight">
+            <h4 class="lib-kicker">Impact</h4>
+            <p>{{ p.results_impact|truncatewords:22 }}</p>
+        </div>
+        {% elif p.contribution %}
+        <div class="lib-highlight">
+            <h4 class="lib-kicker">Highlights</h4>
+            <p>{{ p.contribution|truncatewords:22 }}</p>
+        </div>
+        {% endif %}
+
+        <span class="lib-folio" aria-hidden="true">{{ pg_left|stringformat:"02d" }}</span>
+    </div>
+
+    <!-- RIGHT PAGE: Bookmark, project number, category, title, description, features, 3 actions -->
+    <div class="lib-page lib-page--right">
+        <span class="lib-bookmark" aria-hidden="true"></span>
+
+        <div class="lib-meta-row">
+            <span class="lib-num">Project {{ n|stringformat:"02d" }}</span>
+            <span class="lib-cat-label">{{ p.category }}</span>
+        </div>
+
+        <h3 class="lib-title">{{ p.title }}</h3>
+        <p class="lib-desc">{{ p.description }}</p>
+
+        {% with features=p.key_features|split_lines %}
+        <div class="lib-features-wrap">
+            <h4 class="lib-kicker">Key Features</h4>
+            {% if features %}
+            <ul class="lib-features">
+                {% for point in features|slice:":4" %}<li>{{ point }}</li>{% endfor %}
+            </ul>
+            {% elif p.overview or p.solution %}
+            <p class="lib-note">{{ p.overview|default:p.solution|truncatewords:30 }}</p>
+            {% endif %}
+        </div>
+        {% endwith %}
+
+        <div class="lib-actions">
+            <a href="{% url 'project_detail' p.id %}" class="lib-btn lib-btn--primary">
+                Case Study <span aria-hidden="true">→</span>
+            </a>
+            {% if p.live_url %}
+            <a href="{{ p.live_url }}" target="_blank" rel="noopener noreferrer" class="lib-btn lib-btn--secondary">
+                Live Demo <span aria-hidden="true">↗</span>
+            </a>
+            {% else %}
+            <span class="lib-btn lib-btn--disabled" aria-disabled="true" title="Live demo link not published">Live Demo</span>
+            {% endif %}
+            {% if p.github_url %}
+            <a href="{{ p.github_url }}" target="_blank" rel="noopener noreferrer" class="lib-btn lib-btn--ghost">
+                GitHub <span aria-hidden="true">↗</span>
+            </a>
+            {% else %}
+            <span class="lib-btn lib-btn--disabled" aria-disabled="true" title="Repository is private">GitHub</span>
+            {% endif %}
+        </div>
+
+        <span class="lib-folio" aria-hidden="true">{{ pg_right|stringformat:"02d" }}</span>
+    </div>
+</article>

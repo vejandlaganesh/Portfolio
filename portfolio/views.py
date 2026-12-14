@@ -45,7 +45,18 @@ def sitemap_xml(request):
     
     return HttpResponse("\n".join(xml), content_type="application/xml")
 
+_seed_done = False
+
 def seed():
+    # One-time bootstrap of demo content. It used to run on EVERY public request
+    # (dozens of COUNT queries and possible writes per page view). It now runs once per process.
+    global _seed_done
+    if _seed_done:
+        return
+    _seed_body()
+    _seed_done = True
+
+def _seed_body():
  # NOTE: the admin user is no longer created here. seed() runs on every public page
  # view, and it used to create a superuser with a guessable fallback password.
  # Create it with `python manage.py createsuperuser` (build.sh does this on deploy
@@ -56,7 +67,7 @@ def seed():
  if not Experience.objects.exists(): Experience.objects.create(company='PUBLICIS SAPIENT',role='QA Automation Intern',team='Sustain Engineering Team',start_date=date(2026,5,1),end_date=date(2026,6,1),is_current=False,location='Hyderabad, India',bullets='Reduced manual regression effort by 60%+ using Playwright and Karate.\nDeveloped 30+ reusable Playwright scripts using POM and JavaScript.\nAutomated REST API workflows with Karate, validating JSON and database state.')
  if not Project.objects.exists():
   ps=[('Edu Carrier','AI • CAREER GUIDANCE','AI-powered career guidance platform for careers, streams, courses, exams, resources and personalized pathways.','React.js, TypeScript, Vite, Tailwind CSS, Node.js, Express.js, Firebase Firestore, Gemini GenAI','','https://career-guidance-f6x9.onrender.com/',1),('Scriptoria AI','GENERATIVE AI • FILM','AI-powered film pre-production platform for story, storyboard and shot planning.','Python, Django, Generative AI, Groq GenAI, Image Generation','https://github.com/vejandlaganesh/Scriptoria','',0),('NewEdu','AI • EDUCATION','Full-stack AI-powered learning platform for personalized practical education with student, teacher, parent and admin modules.','Generative AI, Groq API, HTML, CSS, JavaScript, MySQL','','',0),('Playwright Automation Framework','QA • AUTOMATION','Reusable Playwright framework using JavaScript, POM, ExcelJS and data-driven testing.','JavaScript, Playwright, ExcelJS, POM','','',0)]
-  for i,p in enumerate(ps): Project.objects.create(title=p[0],category=p[1],description=p[2],technologies=p[3],github_url=p[4],live_url=p[5],featured=p[6],order=i)
+  for i,p in enumerate(ps): Project.objects.create(title=p[0],category=p[1],description=p[2],technologies=p[3],github_url=p[4],live_url=p[5],project_category=('featured' if p[6] else 'more'),order=i)
  if not Education.objects.exists():
   for i,p in enumerate([('KITS Akshar Institute of Technology','B.Tech in Artificial Intelligence and Machine Learning','10/2022 — 04/2026','Yanamadala, India'),('NARAYANA Junior College','IPE','08/2020 — 08/2022',''),('Bhashyam IIT Foundation','SSC','05/2015 — 07/2020','')]): Education.objects.create(institution=p[0],degree=p[1],duration=p[2],location=p[3],order=i)
  if not CareerTimeline.objects.exists() and Education.objects.exists():
@@ -177,10 +188,11 @@ def home(request):
                 messages.error(request, "Please fill out all required fields.")
                 
             return redirect('home')
-        except BaseException as e:
-            import traceback
-            from django.http import HttpResponse
-            return HttpResponse(f"<h1>Debug 500</h1><pre>{traceback.format_exc()}</pre>", status=200)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Contact form failed")
+            messages.error(request, "Something went wrong while sending your message. Please use the email link below.")
+            return redirect('home')
             
     return render(request,'home.html',{
         'overall_status': get_overall_status(),
@@ -345,26 +357,13 @@ def del_obj(request,code,pk,model,back):
  return redirect(back,code=code)
 
 def projects(request,code):return collection(request,code,'Projects',Project,'project_add','project_edit','project_delete')
-def project_add(request,code):return add_obj(request,code,'Add New Project',Project,['project_image','title','category','description','overview','problem','solution','key_features','technologies','contribution','challenges','results_impact','github_url','live_url','project_category','order'],'projects')
+def project_add(request,code):return add_obj(request,code,'Add New Project',Project,['project_image','title','category','description','overview','problem','solution','key_features','technologies','contribution','challenges','results_impact','github_url','live_url','project_category','status','order'],'projects')
+PROJECT_FIELDS = [('project_image',Project),('title',Project),('category',Project),('description',Project),('overview',Project),('problem',Project),('solution',Project),('key_features',Project),('technologies',Project),('contribution',Project),('challenges',Project),('results_impact',Project),('github_url',Project),('live_url',Project),('project_category',Project),('status',Project),('order',Project)]
+
 def project_edit(request,code,pk):
- e = guard(request, code)
- if e: return e
- project = get_object_or_404(Project, pk=pk)
- fields = [('project_image',Project),('title',Project),('category',Project),('description',Project),('overview',Project),('problem',Project),('solution',Project),('key_features',Project),('technologies',Project),('contribution',Project),('challenges',Project),('results_impact',Project),('github_url',Project),('live_url',Project),('project_category',Project),('order',Project)]
- error = None
- if request.method == 'POST':
-  _apply_post(project, fields, request)
-  if not error:
-   project.save()
-   return redirect('projects', code=code)
- return render(request, 'admin/project_edit.html', {
-  'code': code,
-  'title': 'Edit Project',
-  'fields': fields,
-  'object': project,
-  'back': 'projects',
-  'error': error,
- })
+    e = guard(request, code)
+    if e: return e
+    return form(request, code, 'Edit Project', PROJECT_FIELDS, get_object_or_404(Project, pk=pk), 'projects', template='admin/project_edit.html')
 
 def project_delete(request,code,pk):return del_obj(request,code,pk,Project,'projects')
 def skills(request,code):return collection(request,code,'Skills',Skill,'skill_add','skill_edit','skill_delete')
@@ -372,8 +371,8 @@ def skill_add(request,code):return add_obj(request,code,'Add New Skill',Skill,['
 def skill_edit(request,code,pk):return edit_obj(request,code,pk,'Edit Skill',Skill,['title','skills'],'skills')
 def skill_delete(request,code,pk):return del_obj(request,code,pk,Skill,'skills')
 def experiences(request,code):return collection(request,code,'Experience',Experience,'experience_add','experience_edit','experience_delete')
-def experience_add(request,code):return add_obj(request,code,'Add Experience',Experience,['company','role','team','start_date','end_date','is_current','location','bullets'],'experiences')
-def experience_edit(request,code,pk):return edit_obj(request,code,pk,'Edit Experience',Experience,['company','role','team','start_date','end_date','is_current','location','bullets'],'experiences')
+def experience_add(request,code):return add_obj(request,code,'Add Experience',Experience,['status','company','role','team','start_date','end_date','is_current','location','bullets'],'experiences')
+def experience_edit(request,code,pk):return edit_obj(request,code,pk,'Edit Experience',Experience,['status','company','role','team','start_date','end_date','is_current','location','bullets'],'experiences')
 def experience_delete(request,code,pk):return del_obj(request,code,pk,Experience,'experiences')
 def education(request,code):return collection(request,code,'Education',Education,'education_add','education_edit','education_delete')
 def education_add(request,code):return add_obj(request,code,'Add Education',Education,['institution','degree','duration','location'],'education')
@@ -692,7 +691,7 @@ CONTEXT (JSON Format):
         import traceback
         traceback.print_exc()
         print("AI Error:", e)
-        return JsonResponse({'success': False, 'error': f"Error: {e}"}, status=500)
+        return JsonResponse({'success': False, 'error': 'The assistant ran into a problem. Please try again.'}, status=500)
 
 def ai_chat_reset(request):
     if request.method == 'POST':
@@ -759,10 +758,13 @@ def preview_project(request, code, pk):
 
 from django.views.decorators.csrf import csrf_exempt
 from django.apps import apps
-@csrf_exempt
+REORDERABLE_MODELS = {'Project', 'Skill', 'Experience', 'Education', 'Certification', 'Concept', 'Achievement'}
+
 def reorder(request, code, model_name):
     e = guard(request, code)
     if e: return e
+    if model_name not in REORDERABLE_MODELS:
+        return JsonResponse({'status': 'error', 'message': 'Unknown model'}, status=400)
     if request.method == 'POST':
         try:
             data = json.loads(request.body)

@@ -75,7 +75,7 @@ Each project can include:
 * Responsive project layouts
 * Image fallback support
 
-Project layouts support alternating visual presentation for a more dynamic portfolio experience.
+Featured projects are presented as open-book spreads: the cover and software used on one page, the case-study summary on the facing page, alternating left and right. Other projects sit on a bookshelf. Covers come from the image uploaded in the admin, falling back to bundled screenshots.
 
 ### ⚖️ Project Comparison
 
@@ -135,7 +135,7 @@ Content can be updated without manually editing portfolio templates.
 
 * Python
 * Django
-* SQLite
+* MySQL
 * Gunicorn
 
 ### Frontend
@@ -153,7 +153,7 @@ Content can be updated without manually editing portfolio templates.
 
 ### Database
 
-* SQLite
+* MySQL
 * Django ORM
 
 ### Deployment
@@ -282,14 +282,34 @@ python manage.py collectstatic --noinput
 ### 7. Start the development server
 
 ```bash
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8000 --settings=portfolio_project.settings_dev
 ```
 
-Open:
+`portfolio_project.settings_dev` enables `DEBUG = True` and disables HTTPS/HSTS/secure-cookie flags so local development stays independent of production `.env` values.
+
+Open the explicit `http://` URL (do **not** use `https://`):
 
 ```text
 http://127.0.0.1:8000/
 ```
+
+---
+
+## 🛠️ Troubleshooting
+
+### `code 400, message Bad request version` / `You're accessing the development server over HTTPS, but it only supports HTTP.`
+
+These messages mean a browser or local proxy sent a TLS handshake (`https://`) to Django's HTTP-only development server.
+
+Try the following fixes:
+
+1. **Type the full `http://` URL** (`http://127.0.0.1:8000/` or `http://localhost:8000/`) instead of letting the browser autocomplete `https://`.
+2. **Disable HTTPS-First / "Always use secure connections"** in your browser settings for `localhost` and `127.0.0.1`.
+3. **Clear HSTS / site data** for `localhost` and `127.0.0.1`:
+   * In Chrome or Edge, open `chrome://net-internals/#hsts`.
+   * Under **Delete domain security policies**, enter `localhost` and click **Delete**, then repeat for `127.0.0.1`.
+   * Also clear cached site data/cookies for `localhost` and `127.0.0.1` if the browser still redirects.
+4. **Check VPN, proxy, or antivirus HTTPS scanning** tools that may intercept or upgrade local HTTP traffic to HTTPS.
 
 ---
 

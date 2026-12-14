@@ -1,284 +1,259 @@
 {% extends 'base.html' %}
-{% load static %}
 {% load admin_tags %}
 
-{% block title %}{{ project.title }} | Ganesh Sharma{% endblock %}
-{% block meta_description %}{{ project.description|truncatewords:20 }}{% endblock %}
+{% block title %}{{ project.title }} — {{ profile.name|default:"Ganesh Sharma" }}{% endblock %}
+{% block meta_description %}{{ project.description|truncatewords:25 }}{% endblock %}
+{% block body_class %}page-case{% endblock %}
 
-{% block navbar %}{% endblock %}
-{% block footer %}{% endblock %}
 {% block content %}
-
 {% if preview_mode %}
-<div style="position: fixed; top: 0; left: 0; right: 0; background: #ffc107; color: #000; padding: 15px; text-align: center; font-weight: bold; z-index: 9999; display: flex; justify-content: center; align-items: center; gap: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
-    <span>⚠ PREVIEW MODE: This content is a draft and is not published yet.</span>
-    <a href="{% url 'admin_dashboard' code %}" style="background: rgba(0,0,0,0.1); padding: 5px 15px; border-radius: 5px; color: #000; text-decoration: none;">Back to Admin</a>
-    <a href="{% url 'project_edit' code project.id %}" style="background: rgba(0,0,0,0.1); padding: 5px 15px; border-radius: 5px; color: #000; text-decoration: none;">Edit Project</a>
-</div>
+<div class="preview-banner">Preview: this project is a draft and is not visible to visitors. <a href="{% url 'project_edit' code project.id %}">Edit</a> · <a href="{% url 'admin_dashboard' code %}">Back to admin</a></div>
 {% endif %}
 
-<style>
-    .project-section {
-        margin-bottom: 2.5rem;
-    }
-    .project-section-title {
-        font-size: 1.5rem;
-        margin-bottom: 1rem;
-        color: var(--text-dark);
-        text-transform: uppercase;
-    }
-    .problem-solution {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        margin-bottom: 2.5rem;
-    }
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-        margin-bottom: 2.5rem;
-    }
-    .project-bottom-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 3rem;
-        margin-bottom: 2.5rem;
-    }
-    .project-bottom-section-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 2.5rem;
-    }
-
-    @media (min-width: 769px) {
-        .project-bottom-section-grid {
-            grid-template-columns: 1.5fr 1fr;
-            gap: 4rem;
-            align-items: start;
-        }
-    }
-
-    @media (max-width: 1024px) {
-        .features-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 768px) {
-        .problem-solution {
-            grid-template-columns: 1fr;
-        }
-        .features-grid {
-            grid-template-columns: 1fr;
-        }
-        .project-bottom-grid {
-            grid-template-columns: 1fr;
-            gap: 2.5rem;
-        }
-    }
-</style>
-
-<main id="project-detail" style="padding-top: 40px; padding-bottom: 80px;">
-    <div class="container">
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <a href="{% url 'home' %}#projects" class="btn-secondary" style="display: inline-flex; align-items: center; justify-content: center;">← Back to Projects</a>
+<section class="section section--library case-book-section">
+    <div class="container lib-container">
+        <div class="case-book-head reveal">
+            <div class="case-book-nav-row">
+                <a class="back-link" href="{% url 'home' %}#work">← All projects</a>
+                <a class="back-link" href="{% url 'project_compare' %}">Compare projects ↗</a>
+            </div>
+            <p class="eyebrow">{{ project.category }}</p>
+            <h1 class="case-book-title">{{ project.title }}</h1>
         </div>
-        
-        <div class="project-showcase" style="display: flex; flex-direction: column; gap: 40px; padding: 40px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px;">
-            <div class="project-header" style="text-align: center; max-width: 1100px; margin: 0 auto; width: min(1100px, 90%);">
-                <div class="project-index" style="margin-bottom: 10px; color: var(--accent); font-weight: bold; letter-spacing: 1px;">{{ project.category|upper }}</div>
-                <h1 class="project-title" style="font-size: 3rem; margin-bottom: 20px; color: var(--text-dark);">{{ project.title }}</h1>
-                <p style="font-size: 1.15rem; color: var(--text-secondary); margin-bottom: 25px;">{{ project.description }}</p>
-                
-                <div class="project-technologies" style="margin-bottom: 30px; justify-content: center; display: flex; flex-wrap: wrap; gap: 10px;">
-                    {% for tech in project.technologies|split_csv %}
-                    <span class="float-tag" style="position:static; display: inline-block;">{{ tech }}</span>
-                    {% endfor %}
-                </div>
 
-                <div class="project-actions" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center;">
-                    {% if project.live_url %}
-                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary project-view-btn">Live Demo ↗</a>
-                    {% endif %}
-                    {% if project.github_url %}
-                    <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub ↗</a>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <div class="project-visual" style="width: 100%; max-width: 1100px; margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--bg-alt);">
-                {% if 'carrier' in project.title|lower %}
-                <img src="{% static 'images/projects/Carrierguide.png' %}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% elif 'newedu' in project.title|lower %}
-                <img src="{% static 'images/projects/Newedu.png' %}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% elif 'playwright' in project.title|lower %}
-                <img src="{% static 'images/projects/playwright.png' %}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% elif 'scriptoria' in project.title|lower %}
-                <img src="{% static 'images/projects/Scriptoria.png' %}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% elif 'sociopedia' in project.title|lower %}
-                <img src="{% static 'images/projects/Sociopedia.png' %}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% elif 'urbanverse' in project.title|lower or 'urban verse' in project.title|lower %}
-                <img src="{% static 'images/projects/UrbanVerse.png' %}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% elif project.project_image %}
-                <img src="{{ project.project_image.url }}" alt="{{ project.title }} project preview" style="width: 100%; height: auto; display: block;" loading="lazy" decoding="async">
-                {% else %}
-                <div style="width: 100%; padding: 100px 20px; text-align: center; color: var(--text-light);">No Image Provided</div>
+        <div class="lib-layout lib-layout--single reveal" data-library data-lib-noun="Chapter">
+            <!-- Chapter selector bar -->
+            <div class="case-chapters" role="group" aria-label="Case study chapters">
+                <button type="button" class="case-chapter-pill is-active" data-lib-select="0" aria-pressed="true">
+                    <span>01</span> Overview &amp; Stack
+                </button>
+                {% if project.problem or project.solution or project.key_features %}
+                <button type="button" class="case-chapter-pill" data-lib-select="1" aria-pressed="false">
+                    <span>02</span> Problem &amp; Features
+                </button>
+                {% endif %}
+                {% if project.contribution or project.challenges or project.results_impact %}
+                <button type="button" class="case-chapter-pill" data-lib-select="{% if project.problem or project.solution or project.key_features %}2{% else %}1{% endif %}" aria-pressed="false">
+                    <span>{% if project.problem or project.solution or project.key_features %}03{% else %}02{% endif %}</span> Engineering &amp; Impact
+                </button>
                 {% endif %}
             </div>
 
-            <div class="project-content" style="max-width: 1100px; margin: 0 auto; width: min(1100px, 90%); display: flex; flex-direction: column; gap: 2.5rem;">
-                
-                {% if project.overview or project.description %}
-                <section class="project-section">
-                    <h2 class="project-section-title">Project Overview</h2>
-                    <div style="font-size: 1.1rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-line;">
-                        {{ project.overview|default:project.description }}
-                    </div>
-                </section>
-                {% endif %}
+            <!-- Open Case Study Book -->
+            <div class="lib-book-panel">
+                <div class="lib-book-stage" data-lib-stage tabindex="0" role="region" aria-roledescription="interactive book" aria-label="{{ project.title }} case study book. Use Left and Right arrow keys to turn chapters.">
+                    <div class="lib-book-cover-back" aria-hidden="true"></div>
+                    <div class="lib-spine-crease" aria-hidden="true"></div>
+                    <div class="lib-turn-leaf" data-lib-turn aria-hidden="true"></div>
 
-                {% if project.problem or project.solution %}
-                <div class="problem-solution">
-                    {% if project.problem %}
-                    <section style="background: var(--bg-hover); padding: 30px; border-radius: 12px; border: 1px solid var(--border);">
-                        <h2 class="project-section-title">The Problem</h2>
-                        <div style="font-size: 1.1rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-line;">
-                            {{ project.problem }}
-                        </div>
-                    </section>
-                    {% endif %}
-
-                    {% if project.solution %}
-                    <section style="background: var(--bg); padding: 30px; border-radius: 12px; border: 1px solid var(--border);">
-                        <h2 class="project-section-title">The Solution</h2>
-                        <div style="font-size: 1.1rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-line;">
-                            {{ project.solution }}
-                        </div>
-                    </section>
-                    {% endif %}
-                </div>
-                {% endif %}
-
-                {% if project.key_features %}
-                <section class="project-section">
-                    <h2 class="project-section-title">Key Features</h2>
-                    <div class="features-grid">
-                        {% for feature in project.key_features|split_lines %}
-                            <div style="background: var(--bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
-                                <div style="display: flex; align-items: flex-start; gap: 15px;">
-                                    <div style="color: var(--accent); font-size: 1.2rem; margin-top: 3px;">✦</div>
-                                    <div>
-                                        {% if ":" in feature %}
-                                            <strong style="display: block; font-size: 1.1rem; color: var(--text-dark); margin-bottom: 5px;">{{ feature|split_colon:0 }}</strong>
-                                            <span style="color: var(--text-secondary); line-height: 1.5; font-size: 0.95rem;">{{ feature|split_colon:1 }}</span>
-                                        {% else %}
-                                            <span style="color: var(--text-secondary); line-height: 1.5; font-size: 0.95rem;">{{ feature }}</span>
-                                        {% endif %}
-                                    </div>
+                    <div class="lib-spreads">
+                        <!-- CHAPTER 1: Preview, Stack, Overview & Links -->
+                        <article class="lib-spread is-active" data-lib-spread="0" data-project-title="Overview &amp; Stack">
+                            <div class="lib-page lib-page--left">
+                                <div class="lib-page-top">
+                                    <span class="lib-page-kicker">{{ project.category }}</span>
                                 </div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                </section>
-                {% endif %}
+                                <figure class="lib-preview">
+                                    {% with cover=project|project_cover %}
+                                    {% if cover %}
+                                    <img src="{{ cover }}" alt="{{ project.title }} screenshot" loading="eager" decoding="async" data-lib-img>
+                                    <div class="lib-preview-fallback" aria-hidden="true" hidden><span>{{ project.title|slice:":1" }}</span></div>
+                                    {% else %}
+                                    <div class="lib-preview-fallback" aria-hidden="true"><span>{{ project.title|slice:":1" }}</span></div>
+                                    {% endif %}
+                                    {% endwith %}
+                                    <span class="lib-preview-sheen" aria-hidden="true"></span>
+                                </figure>
 
-                {% if project.contribution or project.challenges %}
-                <div class="project-bottom-grid">
-                    {% if project.contribution %}
-                    <section>
-                        <h2 class="project-section-title">My Contribution</h2>
-                        <ul style="padding-left: 20px; color: var(--text-secondary); font-size: 1.1rem; line-height: 1.7; display: flex; flex-direction: column; gap: 10px;">
-                            {% for point in project.contribution|split_lines %}
-                                <li>{{ point }}</li>
-                            {% endfor %}
-                        </ul>
-                    </section>
-                    {% endif %}
-
-                    {% if project.challenges %}
-                    <section>
-                        <h2 class="project-section-title">Challenges & Solutions</h2>
-                        <div style="display: flex; flex-direction: column; gap: 20px;">
-                            {% for block in project.challenges|split_blocks %}
-                                <div style="background: var(--bg-hover); padding: 25px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--accent);">
-                                    <div style="font-size: 1.05rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-line;">
-                                        {% if ":" in block %}
-                                            <strong style="color: var(--text-dark); display: block; margin-bottom: 8px;">{{ block|split_colon:0 }}</strong>
-                                            {{ block|split_colon:1 }}
-                                        {% else %}
-                                            <ul style="padding-left: 20px; margin: 0; display: flex; flex-direction: column; gap: 8px;">
-                                                {% for line in block|split_lines %}
-                                                    <li>{{ line }}</li>
-                                                {% endfor %}
-                                            </ul>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </section>
-                    {% endif %}
-                </div>
-                {% endif %}
-
-                {% if project.results_impact %}
-                <section class="project-section" style="background: var(--bg-alt); padding: 30px; border-radius: 12px; border: 1px dashed var(--border); text-align: center;">
-                    <h2 class="project-section-title">Results & Impact</h2>
-                    <div style="font-size: 1.1rem; line-height: 1.7; color: var(--text-secondary); white-space: pre-line;">
-                        {{ project.results_impact }}
-                    </div>
-                </section>
-                {% endif %}
-
-                {% if project.technologies or project.live_url or project.github_url %}
-                <div class="project-section" style="margin-top: 20px; padding-top: 40px; border-top: 1px solid var(--border);">
-                    <div class="project-bottom-section-grid">
-                        
-                        <!-- LEFT COLUMN: TECH STACK -->
-                        <div>
-                            {% if project.technologies %}
-                            <section>
-                                <h2 class="project-section-title">Technology Stack</h2>
-                                <div style="display: flex; flex-direction: column; gap: 20px;">
+                                {% if project.technologies %}
+                                <div class="lib-page-scroll">
+                                    <h4 class="lib-kicker">Technology Stack</h4>
                                     {% for cat, techs in project.technologies|categorize_techs %}
-                                    <div>
-                                        <div style="font-size: 0.85rem; font-weight: bold; text-transform: uppercase; color: var(--text-light); margin-bottom: 10px;">{{ cat }}</div>
-                                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                                            {% for tech in techs %}
-                                            <span style="padding: 6px 14px; border-radius: 6px; background: var(--bg-alt); color: var(--text-dark); border: 1px solid var(--border); font-size: 0.9rem;">{{ tech }}</span>
-                                            {% endfor %}
-                                        </div>
+                                    <div class="case-stack-row">
+                                        <span class="case-stack-cat">{{ cat }}</span>
+                                        <ul class="lib-badges">
+                                            {% for tech in techs %}<li class="lib-badge">{{ tech }}</li>{% endfor %}
+                                        </ul>
                                     </div>
                                     {% endfor %}
                                 </div>
-                            </section>
-                            {% endif %}
-                        </div>
+                                {% endif %}
+                                <span class="lib-folio" aria-hidden="true">01</span>
+                            </div>
 
-                        <!-- RIGHT COLUMN: PROJECT LINKS -->
-                        <div>
-                            {% if project.live_url or project.github_url %}
-                            <section>
-                                <h2 class="project-section-title">Project Links</h2>
-                                <div class="project-actions" style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start;">
-                                    {% if project.github_url %}
-                                    <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub ↗</a>
-                                    {% endif %}
+                            <div class="lib-page lib-page--right">
+                                <span class="lib-bookmark" aria-hidden="true"></span>
+                                <div class="lib-meta-row">
+                                    <span class="lib-num">Chapter 01</span>
+                                    <span class="lib-cat-label">Overview</span>
+                                </div>
+                                <h2 class="lib-title">{{ project.title }}</h2>
+                                <p class="lib-desc">{{ project.description }}</p>
+                                {% if project.overview %}
+                                <div class="lib-page-scroll">
+                                    <h4 class="lib-kicker">Project Overview</h4>
+                                    <p class="lib-prose">{{ project.overview }}</p>
+                                </div>
+                                {% endif %}
+                                <div class="lib-actions">
                                     {% if project.live_url %}
-                                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn-primary project-view-btn">Live Demo ↗</a>
+                                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="lib-btn lib-btn--primary">Live Demo <span aria-hidden="true">↗</span></a>
+                                    {% else %}
+                                    <span class="lib-btn lib-btn--disabled" aria-disabled="true">Live Demo</span>
+                                    {% endif %}
+                                    {% if project.github_url %}
+                                    <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="lib-btn lib-btn--secondary">GitHub <span aria-hidden="true">↗</span></a>
+                                    {% else %}
+                                    <span class="lib-btn lib-btn--disabled" aria-disabled="true">GitHub</span>
+                                    {% endif %}
+                                    <a href="{% url 'home' %}#work" class="lib-btn lib-btn--ghost">← Shelf</a>
+                                </div>
+                                <span class="lib-folio" aria-hidden="true">02</span>
+                            </div>
+                        </article>
+
+                        <!-- CHAPTER 2: Problem, Solution & Key Features -->
+                        {% if project.problem or project.solution or project.key_features %}
+                        <article class="lib-spread" data-lib-spread="1" data-project-title="Problem &amp; Features" hidden>
+                            <div class="lib-page lib-page--left">
+                                <div class="lib-meta-row">
+                                    <span class="lib-num">Chapter 02</span>
+                                    <span class="lib-cat-label">Context</span>
+                                </div>
+                                <div class="lib-page-scroll">
+                                    {% if project.problem %}
+                                    <div class="case-box">
+                                        <h3 class="lib-kicker">The Problem</h3>
+                                        <p class="lib-prose">{{ project.problem }}</p>
+                                    </div>
+                                    {% endif %}
+                                    {% if project.solution %}
+                                    <div class="case-box case-box--accent">
+                                        <h3 class="lib-kicker">The Solution</h3>
+                                        <p class="lib-prose">{{ project.solution }}</p>
+                                    </div>
                                     {% endif %}
                                 </div>
-                            </section>
-                            {% endif %}
-                        </div>
+                                <span class="lib-folio" aria-hidden="true">03</span>
+                            </div>
 
+                            <div class="lib-page lib-page--right">
+                                <span class="lib-bookmark" aria-hidden="true"></span>
+                                <div class="lib-meta-row">
+                                    <span class="lib-num">Capabilities</span>
+                                    <span class="lib-cat-label">{{ project.title }}</span>
+                                </div>
+                                <div class="lib-page-scroll">
+                                    {% if project.key_features %}
+                                    <div class="lib-features-wrap">
+                                        <h3 class="lib-kicker">Key Features</h3>
+                                        <ul class="lib-features">
+                                            {% for feature in project.key_features|split_lines %}
+                                            <li>
+                                                {% if ":" in feature %}
+                                                <strong>{{ feature|split_colon:0 }}:</strong> {{ feature|split_colon:1 }}
+                                                {% else %}
+                                                {{ feature }}
+                                                {% endif %}
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    {% else %}
+                                    <p class="lib-prose">{{ project.description }}</p>
+                                    {% endif %}
+                                </div>
+                                <span class="lib-folio" aria-hidden="true">04</span>
+                            </div>
+                        </article>
+                        {% endif %}
+
+                        <!-- CHAPTER 3: Contribution, Challenges & Results -->
+                        {% if project.contribution or project.challenges or project.results_impact %}
+                        <article class="lib-spread" data-lib-spread="{% if project.problem or project.solution or project.key_features %}2{% else %}1{% endif %}" data-project-title="Engineering &amp; Impact" hidden>
+                            <div class="lib-page lib-page--left">
+                                <div class="lib-meta-row">
+                                    <span class="lib-num">Chapter {% if project.problem or project.solution or project.key_features %}03{% else %}02{% endif %}</span>
+                                    <span class="lib-cat-label">Engineering</span>
+                                </div>
+                                <div class="lib-page-scroll">
+                                    {% if project.contribution %}
+                                    <div class="lib-features-wrap">
+                                        <h3 class="lib-kicker">My Contribution</h3>
+                                        <ul class="lib-features">
+                                            {% for point in project.contribution|split_lines %}<li>{{ point }}</li>{% endfor %}
+                                        </ul>
+                                    </div>
+                                    {% endif %}
+                                    {% if project.results_impact %}
+                                    <div class="lib-highlight" style="margin-top:14px;">
+                                        <h3 class="lib-kicker">Results &amp; Impact</h3>
+                                        <p>{{ project.results_impact }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <span class="lib-folio" aria-hidden="true">05</span>
+                            </div>
+
+                            <div class="lib-page lib-page--right">
+                                <span class="lib-bookmark" aria-hidden="true"></span>
+                                <div class="lib-meta-row">
+                                    <span class="lib-num">Architecture</span>
+                                    <span class="lib-cat-label">Challenges</span>
+                                </div>
+                                <div class="lib-page-scroll">
+                                    {% if project.challenges %}
+                                    <h3 class="lib-kicker">Challenges &amp; Solutions</h3>
+                                    <div class="case-challenges">
+                                        {% for block in project.challenges|split_blocks %}
+                                        <div class="case-box">
+                                            {% if ":" in block %}
+                                            <strong class="case-box-title">{{ block|split_colon:0 }}</strong>
+                                            <p class="lib-prose">{{ block|split_colon:1 }}</p>
+                                            {% else %}
+                                            <ul class="lib-features">{% for line in block|split_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+                                            {% endif %}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="lib-actions">
+                                    {% if project.live_url %}
+                                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="lib-btn lib-btn--primary">Live Demo <span aria-hidden="true">↗</span></a>
+                                    {% endif %}
+                                    {% if project.github_url %}
+                                    <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="lib-btn lib-btn--secondary">GitHub <span aria-hidden="true">↗</span></a>
+                                    {% endif %}
+                                    <a href="{% url 'home' %}#work" class="lib-btn lib-btn--ghost">← Back to Library</a>
+                                </div>
+                                <span class="lib-folio" aria-hidden="true">06</span>
+                            </div>
+                        </article>
+                        {% endif %}
                     </div>
                 </div>
-                {% endif %}
 
+                <nav class="lib-controls" aria-label="Chapter navigation">
+                    <button type="button" class="lib-nav-btn" data-lib-prev aria-label="Previous chapter">
+                        <span aria-hidden="true">←</span> Prev
+                    </button>
+                    <div class="lib-dots" role="group" aria-label="Chapters">
+                        <button type="button" class="lib-dot is-active" data-lib-dot="0" aria-label="Chapter 01: Overview &amp; Stack" aria-current="true"></button>
+                        {% if project.problem or project.solution or project.key_features %}
+                        <button type="button" class="lib-dot" data-lib-dot="1" aria-label="Chapter 02: Problem &amp; Features" aria-current="false"></button>
+                        {% endif %}
+                        {% if project.contribution or project.challenges or project.results_impact %}
+                        <button type="button" class="lib-dot" data-lib-dot="{% if project.problem or project.solution or project.key_features %}2{% else %}1{% endif %}" aria-label="Final chapter: Engineering &amp; Impact" aria-current="false"></button>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="lib-nav-btn" data-lib-next aria-label="Next chapter">
+                        Next <span aria-hidden="true">→</span>
+                    </button>
+                    <p class="lib-status" data-lib-status aria-live="polite">Chapter 01</p>
+                </nav>
             </div>
         </div>
     </div>
-</main>
+</section>
 {% endblock %}

@@ -1,287 +1,127 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Vejandla Ganesh Sharma | AI/ML & Generative AI Engineer{% endblock %}</title>
-    <meta name="description" content="Portfolio of Vejandla Ganesh Sharma, an AI/ML and Generative AI engineer building intelligent applications, full-stack platforms, and automation solutions.">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block title %}{{ profile.name|default:"Vejandla Ganesh Sharma" }} — AI/ML & Generative AI Developer{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Portfolio of Vejandla Ganesh Sharma, an AI/ML and Generative AI developer building full-stack platforms and QA automation.{% endblock %}">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ganesh-vejandla.onrender.com{{ request.path }}">
-    
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Vejandla Ganesh Sharma | AI/ML & Generative AI Engineer">
-    <meta property="og:description" content="Portfolio of Vejandla Ganesh Sharma, an AI/ML and Generative AI engineer building intelligent applications, full-stack platforms, and automation solutions.">
-    <meta property="og:url" content="https://ganesh-vejandla.onrender.com{{ request.path }}">
-    <meta property="og:image" content="https://ganesh-vejandla.onrender.com{% static 'images/background.png' %}">
-    
+    <meta property="og:title" content="{{ profile.name|default:'Vejandla Ganesh Sharma' }} — AI/ML & Generative AI Developer">
+    <meta property="og:description" content="AI/ML and Generative AI developer · Full-stack · QA automation">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Vejandla Ganesh Sharma | AI/ML & Generative AI Engineer">
-    <meta name="twitter:description" content="Portfolio of Vejandla Ganesh Sharma, an AI/ML and Generative AI engineer building intelligent applications, full-stack platforms, and automation solutions.">
-    <meta name="twitter:image" content="https://ganesh-vejandla.onrender.com{% static 'images/background.png' %}">
+    <meta name="theme-color" content="#f7f4ec">
 
     <link rel="icon" href="{% static 'images/favicon/favicon.ico' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon/favicon-32x32.png' %}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon/favicon-16x16.png' %}">
     <link rel="apple-touch-icon" href="{% static 'images/favicon/apple-touch-icon.png' %}">
 
-    <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
-      "name": "Ganesh Sharma",
-      "url": "https://ganesh-vejandla.onrender.com/",
-      "jobTitle": "AI/ML & Full Stack Developer",
-      "sameAs": [
-        "https://github.com/vejandlaganesh",
-        "https://linkedin.com/in/vejandla-ganesh"
-      ]
+      "name": "{{ profile.name|default:'Vejandla Ganesh Sharma' }}",
+      "jobTitle": "AI/ML & Generative AI Developer",
+      "email": "mailto:{{ profile.email }}",
+      "sameAs": ["{{ profile.github|default:'https://github.com/vejandlaganesh' }}", "{{ profile.linkedin|default:'https://linkedin.com/in/vejandla-ganesh' }}"]
     }
     </script>
+
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/portfolio.css' %}?v=12">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-
+    <link href="https://fonts.googleapis.com/css2?family=Acme&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/portfolio.css' %}?v=35">
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
     <script>
         window.portfolioRoutes = {
             home: "{% url 'home' %}",
-            projects: "{% url 'home' %}#projects",
+            projects: "{% url 'home' %}#work",
             resume: "{% url 'resume_public_center' %}",
             learn: "{% url 'learn' %}",
             status: "{% url 'status_page' %}"
         };
     </script>
 </head>
-
-<body>
-    <div class="site-background"></div>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="snowfall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
     {% block intro %}{% endblock %}
 
-    <div class="site-content">
-        {% block navbar %}
-        <nav class="portfolio-navbar" id="mainNavbar">
-            <div class="navbar-inner">
-                <a class="navbar-logo" href="#home">GANESH</a>
-                <button class="menu-btn mobile-menu-button" aria-label="Toggle menu">☰</button>
-                <div class="navbar-links navlinks">
-                    <a href="#home" data-nav="home">Home</a>
-                    <a href="#about">About</a>
-                    <a href="#projects" data-nav="projects">Projects</a>
-                    <a href="#skills">Skills</a>
-                    <a href="#career-timeline">Career Journey</a>
-                    <a href="#certifications">Certifications</a>
-                    <a href="#contact">Contact</a>
-                </div>
-            </div>
-        </nav>
-        {% endblock %}
+    {% block navbar %}
+    <header class="nav">
+        <div class="container nav-inner">
+            <a class="brand" href="{% url 'home' %}">Ganesh<span>.</span></a>
+            <nav id="navLinks" class="nav-links" aria-label="Primary">
+                <a href="{% url 'home' %}#work">Work</a>
+                <a href="{% url 'home' %}#experience">Experience</a>
+                <a href="{% url 'home' %}#skills">Skills</a>
+                <a href="{% url 'home' %}#certifications">Certifications</a>
+                <a href="{% url 'resume_public_center' %}">Resume</a>
+                <a href="{% url 'home' %}#contact">Contact</a>
+            </nav>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+                <span></span><span></span>
+            </button>
+        </div>
+    </header>
+    {% endblock %}
 
+    <main id="main">
         {% block content %}{% endblock %}
+    </main>
 
-        {% block footer %}
-        <footer class="footer" style="background: #ffffff; padding: 24px 0; text-align: center; border-top: 1px solid rgba(0,0,0,0.08); position: relative; z-index: 10;">
-            <p style="margin: 0; color: #4a4f63;">© 2026 {{ profile.name|default:"Vejandla Ganesh Sharma" }}. Built with passion for AI, software, and automation.</p>
-        </footer>
-        {% endblock %}
-    </div>
-    
-    <script src="{% static 'js/portfolio.js' %}"></script>
-
-    <!-- Floating AI Button -->
-    <button id="ai-chat-btn" class="ai-chat-toggle" onclick="openAIChat()" title="Ask Ganesh AI" aria-label="Ask Ganesh AI">
-        🤖
-    </button>
-
-    <!-- AI Chat Panel -->
-    <div id="ai-chat-panel" class="ai-chat-widget" style="display: none;">
-        <!-- Header -->
-        <div class="ai-chat-header">
-            <div style="font-weight: bold; display: flex; align-items: center; gap: 8px;">🤖 Ganesh AI</div>
-            <div style="display: flex; gap: 10px;">
-                <button type="button" onclick="clearAIChat()" style="background:none;border:none;color:#777777;cursor:pointer;font-size:0.85rem;" title="Clear Chat" aria-label="Clear Chat">Clear</button>
-                <button type="button" onclick="closeAIChat()" style="background:none;border:none;color:#1c1c1c;cursor:pointer;font-weight:bold;font-size:1.2rem;" title="Minimize" aria-label="Minimize Ganesh AI">−</button>
-            </div>
+    {% block footer %}
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">© {% now "Y" %} {{ profile.name|default:"Vejandla Ganesh Sharma" }}. Built with Django.</p>
+            <nav class="footer-links" aria-label="Footer">
+                <a href="{% url 'learn' %}">Learn</a>
+                <a href="{% url 'project_compare' %}">Compare projects</a>
+                <a href="{% url 'status_page' %}">Status</a>
+                {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}
+                {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+            </nav>
         </div>
-        
-        <!-- Messages -->
-        <div id="ai-messages" class="ai-chat-body">
-            <div class="ai-message system">
-                Hi! 👋<br><br>
-                I'm Ganesh's AI assistant.<br><br>
-                Ask me about his:
-                <ul>
-                    <li>Projects</li>
-                    <li>AI / ML work</li>
-                    <li>Generative AI</li>
-                    <li>Skills</li>
-                    <li>Experience</li>
-                    <li>Education</li>
-                </ul>
-                What would you like to explore?
+    </footer>
+    {% endblock %}
 
-                <div class="ai-suggestions" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='Why should you hire Ganesh?'; sendAIMessage();">🎯 Why Hire Ganesh?</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='Best projects for an AI/ML role'; sendAIMessage();">🚀 Best AI/ML Projects</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='What projects has Ganesh built?'; sendAIMessage();">💼 Projects</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='What are Ganesh\'s AI/ML skills?'; sendAIMessage();">🤖 AI / ML Skills</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='Tell me about Ganesh\'s Generative AI work.'; sendAIMessage();">⚡ Generative AI</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='What QA automation experience does Ganesh have?'; sendAIMessage();">🧪 QA Automation</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='What is Ganesh\'s educational background?'; sendAIMessage();">🎓 Education</button>
-                    <button type="button" class="ai-suggestion" onclick="document.getElementById('ai-input').value='Where has Ganesh worked?'; sendAIMessage();">💼 Experience</button>
+    <!-- Ask Ganesh AI -->
+    <button id="assistant-fab" class="assistant-fab" type="button" aria-label="Ask Ganesh AI" title="Ask Ganesh AI (A)"><img src="{% static 'images/ai-avatar-floating.webp' %}" alt="" width="110" height="117" decoding="async"></button>
+    <section id="assistant-panel" class="assistant-panel" role="dialog" aria-label="Ask Ganesh AI">
+        <header class="assistant-head">
+            <div class="assistant-id"><img class="assistant-avatar" src="{% static 'images/ai-avatar.webp' %}" alt="" width="36" height="36"><strong>Ask Ganesh AI</strong></div>
+            <div>
+                <button type="button" data-assistant-clear>Clear</button>
+                <button type="button" data-assistant-close aria-label="Close assistant">Close</button>
+            </div>
+        </header>
+        <div id="assistant-body" class="assistant-body" aria-live="polite">
+            <div class="msg msg--bot msg--intro">
+                <p>Hi! I'm Ganesh's assistant. Ask about projects, skills, experience, or certifications.</p>
+                <div class="assistant-suggest">
+                    <button type="button" data-suggest="What projects has Ganesh built?">Projects</button>
+                    <button type="button" data-suggest="What are Ganesh's AI/ML skills?">AI / ML skills</button>
+                    <button type="button" data-suggest="Tell me about Ganesh's Generative AI work.">Generative AI</button>
+                    <button type="button" data-suggest="What QA automation experience does Ganesh have?">QA automation</button>
+                    <button type="button" data-suggest="Where has Ganesh worked?">Experience</button>
                 </div>
             </div>
         </div>
-        
-        <!-- Input -->
-        <div class="ai-chat-footer">
+        <div class="assistant-foot">
             {% csrf_token %}
-            <textarea id="ai-input" class="ai-chat-input" placeholder="Ask something..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendAIMessage();}" aria-label="Ask something..."></textarea>
-            <button id="ai-send-btn" class="ai-chat-send" onclick="sendAIMessage()" aria-label="Send">Send</button>
+            <label class="visually-hidden" for="assistant-input">Your question</label>
+            <textarea id="assistant-input" rows="1" placeholder="Ask something…"></textarea>
+            <button id="assistant-send" class="btn btn--primary btn--small" type="button">Send</button>
         </div>
-    </div>
+    </section>
 
-    <script>
-        const chatBtn = document.getElementById('ai-chat-btn');
-        const chatPanel = document.getElementById('ai-chat-panel');
-        const messagesDiv = document.getElementById('ai-messages');
-        const inputField = document.getElementById('ai-input');
-        const sendBtn = document.getElementById('ai-send-btn');
-        
-        chatPanel.style.display = 'none';
-
-        function openAIChat() {
-            chatPanel.style.display = 'flex';
-            chatBtn.style.display = 'none';
-            inputField.focus();
-        }
-
-        function closeAIChat() {
-            chatPanel.style.display = 'none';
-            chatBtn.style.display = 'flex';
-        }
-
-        function appendMessage(role, text) {
-            const div = document.createElement('div');
-            div.className = 'ai-message ' + (role === 'system' ? 'system-msg' : role);
-            
-            if (role === 'user') {
-                div.innerHTML = `<div class="ai-message-label">You</div><div class="ai-message-content">${text.replace(/\n/g, '<br>')}</div>`;
-            } else if (role === 'ai') {
-                // Remove repetitive Ganesh AI header as requested
-                // Parse markdown, sanitize, and insert
-                DOMPurify.addHook('afterSanitizeAttributes', function(node) {
-                    if (node.tagName && node.tagName.toLowerCase() === 'a') {
-                        node.setAttribute('target', '_blank');
-                        node.setAttribute('rel', 'noopener noreferrer');
-                    }
-                });
-                const rawHtml = marked.parse(text);
-                const safeHtml = DOMPurify.sanitize(rawHtml, { USE_PROFILES: { html: true } });
-                DOMPurify.removeAllHooks();
-                div.innerHTML = `<div class="ai-message-content">${safeHtml}</div>`;
-            } else if (role === 'system') {
-                div.innerText = text;
-            }
-            
-            messagesDiv.appendChild(div);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-            return div;
-        }
-
-        async function sendAIMessage() {
-            const msg = inputField.value.trim();
-            if (!msg) return;
-            
-            inputField.value = '';
-            inputField.disabled = true;
-            sendBtn.disabled = true;
-            
-            appendMessage('user', msg);
-            const loadingDiv = appendMessage('system', 'Ganesh AI is thinking... ● ● ●');
-            
-            const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            
-            try {
-                const res = await fetch('/ai/chat/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrf
-                    },
-                    body: JSON.stringify({ message: msg })
-                });
-                const data = await res.json();
-                loadingDiv.remove();
-                
-                if (res.ok && data.success) {
-                    appendMessage('ai', data.response);
-                } else {
-                    appendMessage('system', data.error || 'Error communicating with AI.');
-                }
-            } catch (err) {
-                loadingDiv.remove();
-                appendMessage('system', 'Connection error. Please try again.');
-            }
-            
-            inputField.disabled = false;
-            sendBtn.disabled = false;
-            inputField.focus();
-        }
-
-        async function clearAIChat() {
-            messagesDiv.innerHTML = `<div style="background: rgba(111,66,193,0.1); border: 1px solid var(--accent); padding: 12px; border-radius: 8px; font-size: 0.9rem;">
-                Chat cleared.<br>How can I help you?
-            </div>`;
-            const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            await fetch('/ai/chat/reset/', {
-                method: 'POST',
-                headers: { 'X-CSRFToken': csrf }
-            });
-        }
-        
-        // Prevent shortcuts while typing
-        inputField.addEventListener('keydown', function(e) {
-            e.stopPropagation();
-        });
-    </script>
-
-
-    <!-- Keyboard Shortcuts Modal -->
-    <div id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center;">
-        <div id="shortcuts-dialog" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px;">
-                <h2 id="shortcuts-title" style="margin: 0; font-size: 1.5rem;">Keyboard Shortcuts</h2>
-                <button id="close-shortcuts-btn" aria-label="Close keyboard shortcuts" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light);">&times;</button>
-            </div>
-            
-            <ul style="list-style: none; padding: 0; margin: 0 0 20px 0;">
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>Home</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">H</kbd></li>
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>Projects</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">P</kbd></li>
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>Resume</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">R</kbd></li>
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>Learn</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">L</kbd></li>
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>Ask Ganesh AI</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">A</kbd></li>
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>System Status</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">S</kbd></li>
-                <li style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border);"><span>Show Shortcuts</span><kbd style="background: var(--bg-hover); padding: 2px 8px; border-radius: 4px; font-family: monospace; border: 1px solid var(--border);">?</kbd></li>
-            </ul>
-            
-            <div style="background: var(--bg-hover); padding: 15px; border-radius: 8px;">
-                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                    <input type="checkbox" id="keyboard-shortcuts-toggle" checked style="width: 18px; height: 18px;">
-                    Enable keyboard shortcuts
-                </label>
-            </div>
-            <div style="text-align: center; margin-top: 15px; color: var(--text-light); font-size: 0.85rem;">
-                Press <kbd style="font-family: monospace; font-size: 0.8rem;">Esc</kbd> to close
-            </div>
-        </div>
-    </div>
-
+    <script src="{% static 'js/portfolio.js' %}?v=35" defer></script>
+    <script src="{% static 'js/assistant.js' %}?v=35" defer></script>
 </body>
-
 </html>
