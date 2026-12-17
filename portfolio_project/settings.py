@@ -194,7 +194,7 @@ else:
 # and the browser's TLS handshake then breaks the dev server. This block applies
 # ONLY when the command is `runserver`; gunicorn/production never reaches it.
 # ---------------------------------------------------------------------------
-if 'runserver' in sys.argv:
+if 'runserver' in sys.argv or sys.argv[1:2] == ['test']:
     SECURE_SSL_REDIRECT = False
     SESSION_COOKIE_SECURE = False
     CSRF_COOKIE_SECURE = False

@@ -18,7 +18,9 @@ class AnalyticsMiddleware(MiddlewareMixin):
             return
             
         # Create anonymous day-scoped hash
-        ip = request.META.get('REMOTE_ADDR', '127.0.0.1')
+        # Behind Render's proxy REMOTE_ADDR is the proxy, so prefer the forwarded client address.
+        ip = (request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+              or request.META.get('REMOTE_ADDR', '127.0.0.1'))
         user_agent = request.META.get('HTTP_USER_AGENT', 'unknown')
         today = date.today().isoformat()
         

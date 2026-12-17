@@ -201,7 +201,7 @@ def home(request):
         'experiences':Experience.objects.filter(status='published'),
         'featured_projects':Project.objects.filter(status='published', project_category='featured'),
         'more_projects':Project.objects.filter(status='published', project_category='more'),
-        'total_projects_count':Project.objects.count(),
+        'total_projects_count':Project.objects.filter(status='published').count(),
         'education':Education.objects.all(),
         'certifications':Certification.objects.all(),
         'career_timeline':CareerTimeline.objects.filter(is_active=True).order_by('-date_sort'),
@@ -385,15 +385,15 @@ def certification_delete(request,code,pk):return del_obj(request,code,pk,Certifi
 
 def project_detail(request, pk):
  seed()
- project = get_object_or_404(Project, pk=pk)
- return render(request, 'project_detail.html', {'overall_status': get_overall_status(), 'overall_status': get_overall_status(), 'project': project, 'profile': Portfolio.objects.first()})
+ project = get_object_or_404(Project, pk=pk, status='published')
+ return render(request, 'project_detail.html', {'overall_status': get_overall_status(), 'project': project, 'profile': Portfolio.objects.first()})
 
 def project_compare(request):
  seed()
- project_ids = request.GET.getlist('projects')
- projects = Project.objects.filter(id__in=project_ids) if project_ids else []
+ project_ids = [i for i in request.GET.getlist('projects') if i.isascii() and i.isdigit() and len(i) < 10]
+ projects = Project.objects.filter(id__in=project_ids, status='published') if project_ids else []
  all_projects = Project.objects.filter(status='published')
- return render(request, 'project_compare.html', {'overall_status': get_overall_status(), 'overall_status': get_overall_status(), 'projects': projects, 'all_projects': all_projects, 'profile': Portfolio.objects.first()})
+ return render(request, 'project_compare.html', {'overall_status': get_overall_status(), 'projects': projects, 'all_projects': all_projects, 'profile': Portfolio.objects.first()})
 
 def resume_public_center(request):
     seed()
@@ -613,7 +613,8 @@ def ai_chat_api(request):
     except json.JSONDecodeError:
         return JsonResponse({'success': False, 'error': 'Invalid JSON.'}, status=400)
         
-    message = data.get('message', '').strip()
+    message = data.get('message') if isinstance(data, dict) else None
+    message = message.strip() if isinstance(message, str) else ''
     if not message or len(message) > 2000:
         return JsonResponse({'success': False, 'error': 'Message length must be between 1 and 2000 characters.'}, status=400)
         
@@ -639,7 +640,10 @@ def ai_chat_api(request):
     if not api_key:
         return JsonResponse({'success': False, 'error': 'The AI assistant is temporarily unavailable. Please try again later.'}, status=503)
         
-    model = os.environ.get('GROQ_MODEL', 'llama3-8b-8192')
+    model = os.environ.get('GROQ_MODEL', '').strip()
+    # Groq has shut these models down, so an old setting must not break the chat.
+    if model in ('', 'llama3-8b-8192', 'llama3-70b-8192', 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'):
+        model = 'openai/gpt-oss-20b'
     
     system_prompt = """You are Ganesh Sharma's personal portfolio AI assistant.
 Your job is to answer questions about Ganesh Sharma using ONLY the portfolio information supplied in the context.
@@ -706,7 +710,7 @@ def learn_public(request):
     for c in concepts:
         if c.category not in categories:
             categories.append(c.category)
-    return render(request, 'learn.html', {'overall_status': get_overall_status(), 'overall_status': get_overall_status(), 
+    return render(request, 'learn.html', {'overall_status': get_overall_status(), 
         'concepts': concepts,
         'categories': categories,
         'profile': Portfolio.objects.first()

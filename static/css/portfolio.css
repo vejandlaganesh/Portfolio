@@ -1300,3 +1300,7 @@ kbd { font: 600 .8rem/1 var(--font-mono); padding: 4px 8px; border-radius: 6px; 
     .channel-value { margin-top: 5px; color: var(--accent); }
     .contact-footer-signature { margin-top: 60px; }
 }
+
+/* Stop sideways scrolling on narrow screens */
+html { overflow-x: clip; }
+.lib-book-stage { max-width: 100%; overflow-x: clip; }
